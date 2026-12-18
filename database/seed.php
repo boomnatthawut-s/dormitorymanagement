@@ -35,7 +35,7 @@ $today = date('Y-m-d');
 
 /* การตั้งค่า */
 $settings = [
-    'dorm_name' => 'IDMS DORMITORY',
+    'dorm_name' => 'หอพักฉัตรศิริกาญจน์',
     'dorm_address' => '99/9 ถนนพหลโยธิน แขวงลาดยาว เขตจตุจักร กรุงเทพฯ 10900',
     'dorm_phone' => '02-123-4567',
     'electric_rate' => '8',
@@ -46,7 +46,7 @@ $settings = [
     'deposit_default' => '5000',
     'bank_name' => 'ธนาคารไทยพาณิชย์ (SCB)',
     'bank_account' => '123-4-56789-0',
-    'bank_account_name' => 'บจก. ไอดีเอ็มเอส ดอร์มิทอรี่',
+    'bank_account_name' => 'หอพักฉัตรศิริกาญจน์',
 ];
 foreach ($settings as $k => $v) {
     ins($db, 'setting', ['setting_key' => $k, 'setting_value' => $v]);
@@ -56,7 +56,7 @@ foreach ($settings as $k => $v) {
 ins($db, 'admin', [
     'admin_id' => 'ADM01', 'admin_username' => 'admin', 'admin_password' => $hash('admin123'),
     'admin_fname' => 'วรวุฒิ', 'admin_lname' => 'ผู้ดูแล', 'admin_phone' => '0812345678',
-    'admin_email' => 'admin@idms-dorm.test',
+    'admin_email' => 'admin@chatsirikan.test',
 ]);
 
 /* ห้องพัก + ทรัพย์สิน */

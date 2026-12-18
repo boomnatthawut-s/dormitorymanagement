@@ -67,8 +67,8 @@ $initial = mb_substr($displayName, 0, 1);
             <a href="index.php" class="brand">
                 <img src="assets/img/logo-mark-white.png" alt="" class="brand-logo">
                 <span>
-                    <span class="brand-name">IDMS</span>
-                    <span class="brand-sub">Dormitory Management</span>
+                    <span class="brand-name">ฉัตรศิริกาญจน์</span>
+                    <span class="brand-sub">ระบบจัดการหอพัก</span>
                 </span>
             </a>
             <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="ปิดเมนู"></button>

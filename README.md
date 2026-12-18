@@ -1,4 +1,6 @@
-# IDMS Dormitory
+# หอพักฉัตรศิริกาญจน์ — ระบบจัดการหอพัก
+
+![logo](assets/img/logo.png)
 
 ระบบจัดการหอพัก เขียนด้วย PHP + MySQL (ไม่ใช้ framework) หน้าเว็บใช้ Bootstrap 5 กับ Chart.js
 
