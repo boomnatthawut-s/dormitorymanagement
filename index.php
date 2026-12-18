@@ -246,8 +246,8 @@ require __DIR__ . '/includes/header.php';
     new Chart(document.getElementById("incomeChart"), {
         type: "bar",
         data: { labels: D.labels, datasets: [
-            { label: "ค่าเช่า", data: D.rent, backgroundColor: "#0f766e" },
-            { label: "ค่าไฟ", data: D.elec, backgroundColor: "#f0a83c" },
+            { label: "ค่าเช่า", data: D.rent, backgroundColor: "#172a4e" },
+            { label: "ค่าไฟ", data: D.elec, backgroundColor: "#c9a227" },
             { label: "ค่าน้ำ", data: D.water, backgroundColor: "#5aa9e6" },
             { label: "ค่าปรับ", data: D.penalty, backgroundColor: "#d9574f" }
         ]},
@@ -381,7 +381,7 @@ require __DIR__ . '/includes/header.php';
             type: "line",
             data: { labels: ' . json_encode(array_map(fn($u) => thai_month($u['bill_month'], true), $usage), JSON_UNESCAPED_UNICODE) . ',
                     datasets: [{ label: "หน่วยไฟฟ้า", data: ' . json_encode(array_map(fn($u) => (float)$u['electric_units'], $usage)) . ',
-                    borderColor: "#0f766e", backgroundColor: "rgba(15,118,110,.1)", fill: true, tension: .35, pointRadius: 4, pointBackgroundColor: "#0f766e" }] },
+                    borderColor: "#172a4e", backgroundColor: "rgba(201,162,39,.15)", fill: true, tension: .35, pointRadius: 4, pointBackgroundColor: "#c9a227" }] },
             options: { maintainAspectRatio: false, plugins: { legend: { display: false } },
                        scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: "#eeece6" } } } }
         });</script>';

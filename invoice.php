@@ -35,10 +35,7 @@ require __DIR__ . '/includes/header.php';
     <div class="paper">
         <div class="invoice-head">
             <div>
-                <div class="brand mb-2" style="color:var(--ink)">
-                    <span class="brand-mark"><i class="bi bi-buildings"></i></span>
-                    <span><span class="brand-name"><?= e(setting('dorm_name', APP_NAME)) ?></span></span>
-                </div>
+                <img src="assets/img/logo.png" alt="<?= e(setting('dorm_name', APP_NAME)) ?>" class="invoice-logo mb-2">
                 <div class="small text-muted"><?= e(setting('dorm_address')) ?><br>โทร <?= e(setting('dorm_phone')) ?></div>
             </div>
             <div class="text-end">

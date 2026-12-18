@@ -110,16 +110,14 @@ function invalid(array $errors, string $key): string
     <style>
         .room-option input { position: absolute; opacity: 0; }
         .room-option .room-tile { cursor: pointer; height: 100%; }
-        .room-option input:checked + .room-tile { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15,118,110,.18); background: var(--primary-soft); }
+        .room-option input:checked + .room-tile { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(23,42,78,.18); background: var(--primary-soft); }
         .room-option input:focus-visible + .room-tile { outline: 2px solid var(--primary); outline-offset: 2px; }
     </style>
+    <link rel="icon" type="image/png" href="assets/img/favicon.png">
 </head>
 <body style="background:var(--bg)">
 <div class="container py-4 py-md-5" style="max-width: 880px">
-    <a href="login.php" class="brand mb-4" style="color:var(--ink)">
-        <span class="brand-mark"><i class="bi bi-buildings"></i></span>
-        <span><span class="brand-name"><?= e(APP_NAME) ?></span><span class="brand-sub text-muted">ระบบบริหารจัดการหอพัก</span></span>
-    </a>
+    <a href="login.php" class="d-inline-block mb-4"><img src="assets/img/logo.png" alt="<?= e(APP_NAME) ?>" class="auth-logo"></a>
 
     <div class="panel">
         <div class="panel-body p-4 p-md-5">

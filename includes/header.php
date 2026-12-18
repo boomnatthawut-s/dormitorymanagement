@@ -58,17 +58,17 @@ $initial = mb_substr($displayName, 0, 1);
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="assets/css/app.css?v=<?= filemtime(__DIR__ . '/../assets/css/app.css') ?>" rel="stylesheet">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230f766e'/><path d='M9 24V12l7-5 7 5v12h-5v-6h-4v6z' fill='white'/></svg>">
+    <link rel="icon" type="image/png" href="assets/img/favicon.png">
 </head>
 <body>
 <div class="app">
     <aside class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar" aria-label="เมนูหลัก">
         <div class="sidebar-brand">
             <a href="index.php" class="brand">
-                <span class="brand-mark"><i class="bi bi-buildings"></i></span>
+                <img src="assets/img/logo-mark-white.png" alt="" class="brand-logo">
                 <span>
-                    <span class="brand-name"><?= e(APP_NAME) ?></span>
-                    <span class="brand-sub">ระบบบริหารจัดการหอพัก</span>
+                    <span class="brand-name">IDMS</span>
+                    <span class="brand-sub">Dormitory Management</span>
                 </span>
             </a>
             <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="ปิดเมนู"></button>

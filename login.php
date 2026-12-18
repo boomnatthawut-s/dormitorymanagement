@@ -82,12 +82,13 @@ $flashes = take_flashes();
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="assets/css/app.css?v=<?= filemtime(__DIR__ . '/assets/css/app.css') ?>" rel="stylesheet">
+    <link rel="icon" type="image/png" href="assets/img/favicon.png">
 </head>
 <body>
 <div class="auth">
     <section class="auth-art">
         <a href="login.php" class="brand">
-            <span class="brand-mark"><i class="bi bi-buildings"></i></span>
+            <img src="assets/img/logo-mark-white.png" alt="" class="brand-logo">
             <span class="brand-name"><?= e(setting('dorm_name', APP_NAME)) ?></span>
         </a>
         <div>
@@ -102,6 +103,7 @@ $flashes = take_flashes();
 
     <section class="auth-form">
         <div class="auth-card">
+            <img src="assets/img/logo.png" alt="<?= e(APP_NAME) ?>" class="auth-logo mb-4">
             <h2 class="mb-1" style="font-size:28px">เข้าสู่ระบบ</h2>
             <p class="text-muted mb-4">ผู้เช่าและเจ้าหน้าที่ใช้หน้านี้เข้าระบบ</p>
 
