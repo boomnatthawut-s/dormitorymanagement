@@ -1,0 +1,16 @@
+# สำรองข้อมูลเก่า (มีข้อมูลส่วนตัว / ไฟล์ใหญ่)
+_backup/
+*.zip
+sidebar.php
+
+# ไฟล์ที่ผู้ใช้อัปโหลด: เก็บเฉพาะรูปตัวอย่างสำหรับ demo
+uploads/*
+!uploads/.htaccess
+!uploads/demo_*
+
+# ระบบปฏิบัติการ / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/
