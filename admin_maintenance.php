@@ -94,7 +94,7 @@ function repair_table(array $rows, string $tab): void
                 <div class="modal-body">
                     <div class="row g-4">
                         <div class="col-md-6">
-                            <div class="form-section mt-0"><i class="bi bi-chat-left-text"></i> ข้อมูลจากผู้เช่า</div>
+                            <div class="form-section mt-0">ข้อมูลจากผู้เช่า</div>
                             <p class="mb-2"><?= nl2br(e($r['description'])) ?></p>
                             <dl class="kv small mb-3">
                                 <dt>ผู้แจ้ง</dt><dd><?= e($r['tenant_fname'] . ' ' . $r['tenant_lname']) ?> · <a href="tel:<?= e($r['tenant_phone']) ?>"><?= e($r['tenant_phone']) ?></a></dd>
@@ -107,7 +107,7 @@ function repair_table(array $rows, string $tab): void
                             <?php endif; ?>
                         </div>
                         <div class="col-md-6">
-                            <div class="form-section mt-0"><i class="bi bi-wrench"></i> การดำเนินการ</div>
+                            <div class="form-section mt-0">การดำเนินการ</div>
                             <div class="mb-3">
                                 <label class="form-label" for="st-<?= e($r['request_id']) ?>">สถานะ</label>
                                 <select id="st-<?= e($r['request_id']) ?>" name="repair_status" class="form-select">

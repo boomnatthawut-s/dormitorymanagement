@@ -31,25 +31,25 @@ if (is_admin()) {
 
     $todo = [];
     $n = (int)db_val("SELECT COUNT(*) FROM tenant WHERE tenant_status='pending'");
-    if ($n) $todo[] = ['bi-person-plus', 'tone-info', "ผู้สมัครเข้าพักรออนุมัติ $n ราย", 'approve.php'];
+    if ($n) $todo[] = ["ผู้สมัครเข้าพักรออนุมัติ $n ราย", 'approve.php'];
     $n = (int)db_val("SELECT COUNT(*) FROM payment WHERE verify_status='pending'");
-    if ($n) $todo[] = ['bi-receipt', 'tone-warning', "สลิปโอนเงินรอตรวจสอบ $n รายการ", 'admin_payment.php'];
-    if ($stats['overdue_count']) $todo[] = ['bi-exclamation-triangle', 'tone-danger', "บิลเกินกำหนดชำระ {$stats['overdue_count']} รายการ", 'admin_history.php#bills'];
+    if ($n) $todo[] = ["สลิปโอนเงินรอตรวจสอบ $n รายการ", 'admin_payment.php'];
+    if ($stats['overdue_count']) $todo[] = ["บิลเกินกำหนดชำระ {$stats['overdue_count']} รายการ", 'admin_history.php#bills'];
     $n = (int)db_val("SELECT COUNT(*) FROM maintenance_request WHERE repair_status='รอดำเนินการ'");
-    if ($n) $todo[] = ['bi-tools', 'tone-accent', "แจ้งซ่อมใหม่ยังไม่รับเรื่อง $n รายการ", 'admin_maintenance.php'];
+    if ($n) $todo[] = ["แจ้งซ่อมใหม่ยังไม่รับเรื่อง $n รายการ", 'admin_maintenance.php'];
     $billMonth = date('Y-m', strtotime('first day of last month'));
     $n = (int)db_val(
         "SELECT COUNT(*) FROM contract c WHERE c.contract_status='active' AND c.start_date <= LAST_DAY(?)
          AND NOT EXISTS (SELECT 1 FROM bill b WHERE b.contract_id=c.contract_id AND b.bill_month=?)",
         [$billMonth . '-01', $billMonth]
     );
-    if ($n) $todo[] = ['bi-lightning-charge', 'tone-primary', "ยังไม่ออกบิลรอบ " . thai_month($billMonth) . " $n ห้อง", 'meter.php'];
+    if ($n) $todo[] = ["ยังไม่ออกบิลรอบ " . thai_month($billMonth) . " $n ห้อง", 'meter.php'];
     $expiring = db_all(
         "SELECT c.room_id, c.end_date, t.tenant_fname FROM contract c JOIN tenant t ON t.tenant_id=c.tenant_id
          WHERE c.contract_status='active' AND c.end_date <= DATE_ADD(CURDATE(), INTERVAL 45 DAY) ORDER BY c.end_date"
     );
     foreach ($expiring as $x) {
-        $todo[] = ['bi-calendar-x', 'tone-warning', "สัญญาห้อง {$x['room_id']} ({$x['tenant_fname']}) หมดอายุ " . thai_date($x['end_date']), 'admin_history.php'];
+        $todo[] = ["สัญญาห้อง {$x['room_id']} ({$x['tenant_fname']}) หมดอายุ " . thai_date($x['end_date']), 'admin_history.php'];
     }
 
     $rooms = db_all(
@@ -104,32 +104,31 @@ require __DIR__ . '/includes/header.php';
         </div>
     </div>
 
-    <div class="row g-3 mb-4">
+    <div class="panel row g-0 mx-0 mb-4 stat-row">
         <div class="col-sm-6 col-xl-3">
-            <div class="panel stat">
-                <div class="stat-label"><span class="stat-icon tone-success"><i class="bi bi-cash-coin"></i></span>รายรับเดือนนี้</div>
+            <div class="stat">
+                <div class="stat-label">รายรับเดือนนี้</div>
                 <div class="stat-value"><?= money($stats['income_month']) ?></div>
                 <div class="stat-meta">ตรวจสลิปแล้ว · เดือนก่อน <?= money($stats['income_prev']) ?></div>
             </div>
         </div>
         <div class="col-sm-6 col-xl-3">
-            <a href="admin_history.php#bills" class="panel stat d-block text-reset">
-                <div class="stat-label"><span class="stat-icon tone-danger"><i class="bi bi-receipt"></i></span>ยอดค้างชำระ</div>
+            <a href="admin_history.php#bills" class="stat text-reset">
+                <div class="stat-label">ยอดค้างชำระ</div>
                 <div class="stat-value"><?= money($stats['unpaid_total']) ?></div>
                 <div class="stat-meta"><?= (int)$stats['unpaid_count'] ?> บิล · เกินกำหนด <?= (int)$stats['overdue_count'] ?> บิล</div>
             </a>
         </div>
         <div class="col-sm-6 col-xl-3">
-            <a href="rooms.php" class="panel stat d-block text-reset">
-                <div class="stat-label"><span class="stat-icon tone-info"><i class="bi bi-door-closed"></i></span>อัตราการเข้าพัก</div>
+            <a href="rooms.php" class="stat text-reset">
+                <div class="stat-label">อัตราการเข้าพัก</div>
                 <div class="stat-value"><?= $occupancy ?>%</div>
-                <div class="mini-bar my-1"><span style="width: <?= $occupancy ?>%"></span></div>
                 <div class="stat-meta">มีผู้เช่า <?= (int)$stats['rooms_occupied'] ?>/<?= (int)$stats['rooms_total'] ?> ห้อง · ว่าง <?= (int)$stats['rooms_vacant'] ?> ห้อง</div>
             </a>
         </div>
         <div class="col-sm-6 col-xl-3">
-            <a href="admin_maintenance.php" class="panel stat d-block text-reset">
-                <div class="stat-label"><span class="stat-icon tone-accent"><i class="bi bi-tools"></i></span>งานซ่อมที่ยังไม่เสร็จ</div>
+            <a href="admin_maintenance.php" class="stat text-reset">
+                <div class="stat-label">งานซ่อมที่ยังไม่เสร็จ</div>
                 <div class="stat-value"><?= (int)$stats['repairs_open'] ?> <span class="fs-6 fw-normal text-muted">งาน</span></div>
                 <div class="stat-meta">ค่าซ่อมเดือนนี้ <?= money($stats['repair_cost_month']) ?></div>
             </a>
@@ -147,16 +146,14 @@ require __DIR__ . '/includes/header.php';
         </div>
         <div class="col-xl-4">
             <div class="panel h-100">
-                <div class="panel-head"><h2>ต้องจัดการ</h2><span class="chip chip-muted chip-plain"><?= count($todo) ?></span></div>
+                <div class="panel-head"><h2>ต้องจัดการ</h2><span class="text-muted"><?= count($todo) ?> รายการ</span></div>
                 <?php if (!$todo): ?>
                     <div class="empty"><i class="bi bi-check2-circle"></i><div class="title">ไม่มีงานค้าง</div></div>
                 <?php else: ?>
                     <div class="list-group list-group-flush rounded-bottom">
-                        <?php foreach ($todo as [$icon, $tone, $text, $href]): ?>
-                            <a href="<?= e($href) ?>" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3 px-4">
-                                <span class="stat-icon <?= $tone ?>"><i class="bi <?= $icon ?>"></i></span>
-                                <span class="flex-grow-1"><?= e($text) ?></span>
-                                <i class="bi bi-chevron-right text-muted"></i>
+                        <?php foreach ($todo as [$text, $href]): ?>
+                            <a href="<?= e($href) ?>" class="list-group-item list-group-item-action py-2 px-3">
+                                <?= e($text) ?>
                             </a>
                         <?php endforeach; ?>
                     </div>
@@ -171,8 +168,8 @@ require __DIR__ . '/includes/header.php';
                 <div class="panel-head flex-wrap">
                     <div><h2>ผังห้องพัก</h2><div class="sub">คลิกที่ห้องเพื่อดูรายละเอียด</div></div>
                     <div class="legend">
-                        <span style="--c:var(--success)">ว่าง</span><span style="--c:var(--info)">มีผู้เช่า</span>
-                        <span style="--c:#e0a100">จอง</span><span style="--c:#9aa19e">ปิดปรับปรุง</span>
+                        <span style="--c:var(--success-soft)">ว่าง</span><span style="--c:#fff">มีผู้เช่า</span>
+                        <span style="--c:var(--warning-soft)">จอง</span><span style="--c:#e6e8eb">ปิดปรับปรุง</span>
                     </div>
                 </div>
                 <div class="panel-body">
@@ -186,8 +183,8 @@ require __DIR__ . '/includes/header.php';
                                         <span class="no"><?= e($r['room_id']) ?></span>
                                         <?php if ($r['unpaid'] > 0): ?><span class="chip chip-danger chip-plain" title="มีบิลค้างชำระ"><?= (int)$r['unpaid'] ?> บิล</span><?php endif; ?>
                                     </div>
-                                    <div class="type"><?= e($r['room_type']) ?> · <?= money($r['monthly_rent']) ?></div>
-                                    <div class="who"><?= $r['tenant_fname'] ? '<i class="bi bi-person me-1"></i>' . e($r['tenant_fname'] . ' ' . $r['tenant_lname']) : '<span class="text-muted">' . e($r['room_status']) . '</span>' ?></div>
+                                    <div class="type"><?= e($r['room_type']) ?> <?= number_format((float)$r['monthly_rent']) ?></div>
+                                    <div class="who"><?= $r['tenant_fname'] ? '' . e($r['tenant_fname'] . ' ' . $r['tenant_lname']) : '<span class="text-muted">' . e($r['room_status']) . '</span>' ?></div>
                                 </button>
                             <?php endforeach; ?>
                         </div>
@@ -242,21 +239,21 @@ require __DIR__ . '/includes/header.php';
     <script>
     const D = ' . json_encode($chart, JSON_UNESCAPED_UNICODE) . ';
     Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
-    Chart.defaults.color = "#6b7471";
+    Chart.defaults.color = "#5f6773";
     new Chart(document.getElementById("incomeChart"), {
         type: "bar",
         data: { labels: D.labels, datasets: [
             { label: "ค่าเช่า", data: D.rent, backgroundColor: "#172a4e" },
             { label: "ค่าไฟ", data: D.elec, backgroundColor: "#c9a227" },
-            { label: "ค่าน้ำ", data: D.water, backgroundColor: "#5aa9e6" },
-            { label: "ค่าปรับ", data: D.penalty, backgroundColor: "#d9574f" }
+            { label: "ค่าน้ำ", data: D.water, backgroundColor: "#7f9bb8" },
+            { label: "ค่าปรับ", data: D.penalty, backgroundColor: "#b02a2a" }
         ]},
         options: {
             maintainAspectRatio: false,
-            datasets: { bar: { borderRadius: 4, maxBarThickness: 46 } },
+            datasets: { bar: { maxBarThickness: 46 } },
             scales: { x: { stacked: true, grid: { display: false } },
-                      y: { stacked: true, grid: { color: "#eeece6" }, ticks: { callback: v => "฿" + v.toLocaleString() } } },
-            plugins: { legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8 } },
+                      y: { stacked: true, grid: { color: "#e6e8eb" }, ticks: { callback: v => "฿" + v.toLocaleString() } } },
+            plugins: { legend: { position: "bottom", labels: { boxWidth: 12 } },
                        tooltip: { callbacks: { label: c => c.dataset.label + ": ฿" + c.parsed.y.toLocaleString(undefined,{minimumFractionDigits:2}) } } }
         }
     });
@@ -274,8 +271,8 @@ require __DIR__ . '/includes/header.php';
             : "<p class=\"text-muted mb-0\">ยังไม่มีผู้เช่า</p>";
         document.getElementById("roomModalBody").innerHTML =
             `<div class="d-flex justify-content-between mb-3"><span>${esc(r.room_type)} · ฿${Number(r.monthly_rent).toLocaleString()}/เดือน</span><span class="chip chip-muted">${esc(r.room_status)}</span></div>
-             <div class="form-section mt-0"><i class="bi bi-person"></i> ผู้เช่า</div>${tenant}
-             <div class="form-section"><i class="bi bi-box-seam"></i> ทรัพย์สินในห้อง</div><ul class="mb-0 ps-3">${assets}</ul>`;
+             <div class="form-section mt-0">ผู้เช่า</div>${tenant}
+             <div class="form-section">ทรัพย์สินในห้อง</div><ul class="mb-0 ps-3">${assets}</ul>`;
     });
     </script>';
     ?>
@@ -291,24 +288,24 @@ require __DIR__ . '/includes/header.php';
     <div class="row g-3 mb-4">
         <div class="col-lg-7">
             <?php if ($toPay): ?>
-                <div class="hero <?= $isLate ? 'is-late' : '' ?> h-100">
-                    <div class="label"><?= $isLate ? '<i class="bi bi-exclamation-triangle me-1"></i>เกินกำหนดชำระ · มีค่าปรับวันละ ' . money(setting('penalty_per_day')) : 'ยอดที่ต้องชำระ' ?></div>
+                <div class="due <?= $isLate ? 'is-late' : '' ?> h-100">
+                    <div class="label"><?= $isLate ? 'เกินกำหนดชำระ · มีค่าปรับวันละ ' . money(setting('penalty_per_day')) : 'ยอดที่ต้องชำระ' ?></div>
                     <div class="amount my-2"><?= money($outstanding) ?></div>
-                    <div class="mb-3" style="opacity:.9">
+                    <div class="mb-3">
                         <?= count($toPay) ?> บิล · รอบ <?= e(implode(', ', array_map(fn($b) => thai_month($b['bill_month']), $toPay))) ?><br>
                         ครบกำหนด <?= thai_date($toPay[0]['due_date']) ?>
                     </div>
-                    <a href="payment.php" class="btn btn-light px-4"><i class="bi bi-wallet2 me-1"></i>ชำระเงิน</a>
-                    <a href="payment_history.php" class="btn btn-link text-white">ดูรายละเอียดบิล</a>
+                    <a href="payment.php" class="btn btn-primary">ชำระเงิน</a>
+                    <a href="payment_history.php" class="btn btn-link">ดูรายละเอียดบิล</a>
                 </div>
             <?php else: ?>
-                <div class="hero is-clear h-100">
-                    <div class="label"><i class="bi bi-check-circle me-1"></i>สถานะการชำระเงิน</div>
+                <div class="due h-100">
+                    <div class="label">สถานะการชำระเงิน</div>
                     <div class="amount my-2">ไม่มียอดค้างชำระ</div>
-                    <div class="mb-3" style="opacity:.9">
+                    <div class="mb-3">
                         <?= $waitingVerify ? 'ส่งสลิปแล้ว ' . count($waitingVerify) . ' รายการ รอเจ้าหน้าที่ตรวจสอบ' : 'ชำระครบทุกบิลแล้ว' ?>
                     </div>
-                    <a href="payment_history.php" class="btn btn-light px-4">ดูประวัติบิล</a>
+                    <a href="payment_history.php" class="btn btn-light">ดูประวัติบิล</a>
                 </div>
             <?php endif; ?>
         </div>
@@ -330,7 +327,7 @@ require __DIR__ . '/includes/header.php';
                             <span><?= thai_date($contract['end_date']) ?></span>
                         </div>
                         <div class="mt-3 <?= $left <= 45 ? 'alert alert-soft-warning py-2 mb-0' : 'text-muted small' ?>">
-                            <i class="bi bi-hourglass-split me-1"></i>เหลืออีก <?= max(0, $left) ?> วัน<?= $left <= 45 ? ' · ติดต่อสำนักงานหากต้องการต่อสัญญา' : '' ?>
+                            เหลืออีก <?= max(0, $left) ?> วัน<?= $left <= 45 ? ' · ติดต่อสำนักงานหากต้องการต่อสัญญา' : '' ?>
                         </div>
                     <?php else: ?>
                         <div class="empty py-3"><i class="bi bi-file-earmark-x"></i>ไม่พบสัญญาเช่าที่ใช้งานอยู่</div>
@@ -378,12 +375,12 @@ require __DIR__ . '/includes/header.php';
         $pageScripts = '<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script><script>
         Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
         new Chart(document.getElementById("usageChart"), {
-            type: "line",
+            type: "bar",
             data: { labels: ' . json_encode(array_map(fn($u) => thai_month($u['bill_month'], true), $usage), JSON_UNESCAPED_UNICODE) . ',
                     datasets: [{ label: "หน่วยไฟฟ้า", data: ' . json_encode(array_map(fn($u) => (float)$u['electric_units'], $usage)) . ',
-                    borderColor: "#172a4e", backgroundColor: "rgba(201,162,39,.15)", fill: true, tension: .35, pointRadius: 4, pointBackgroundColor: "#c9a227" }] },
+                    backgroundColor: "#172a4e", maxBarThickness: 40 }] },
             options: { maintainAspectRatio: false, plugins: { legend: { display: false } },
-                       scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: "#eeece6" } } } }
+                       scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: "#e6e8eb" } } } }
         });</script>';
     endif; ?>
 <?php endif; ?>

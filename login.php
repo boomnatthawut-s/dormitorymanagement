@@ -78,34 +78,17 @@ $flashes = take_flashes();
     <title>เข้าสู่ระบบ · <?= e(APP_NAME) ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="assets/css/app.css?v=<?= filemtime(__DIR__ . '/assets/css/app.css') ?>" rel="stylesheet">
     <link rel="icon" type="image/png" href="assets/img/favicon.png">
 </head>
 <body>
-<div class="auth">
-    <section class="auth-art">
-        <a href="login.php" class="brand">
-            <img src="assets/img/logo-mark-white.png" alt="" class="brand-logo">
-            <span class="brand-name"><?= e(setting('dorm_name', APP_NAME)) ?></span>
-        </a>
-        <div>
-            <h1>ระบบหอพักสำหรับผู้เช่าและเจ้าหน้าที่</h1>
-            <div class="features">
-                <div class="feature"><i class="bi bi-geo-alt"></i><span><?= e(setting('dorm_address')) ?></span></div>
-                <div class="feature"><i class="bi bi-telephone"></i><span>สำนักงาน <?= e(setting('dorm_phone')) ?> (08:00–20:00 น.)</span></div>
-            </div>
-        </div>
-        <div class="small" style="color:#8fa39f">ลืมรหัสผ่าน ติดต่อสำนักงานหอพัก</div>
-    </section>
-
-    <section class="auth-form">
-        <div class="auth-card">
-            <img src="assets/img/logo.png" alt="<?= e(APP_NAME) ?>" class="auth-logo mb-4">
-            <h2 class="mb-1" style="font-size:28px">เข้าสู่ระบบ</h2>
-            <p class="text-muted mb-4">ผู้เช่าและเจ้าหน้าที่ใช้หน้านี้เข้าระบบ</p>
+<div class="login">
+    <img src="assets/img/logo.png" alt="<?= e(APP_NAME) ?>" class="login-logo">
+    <div class="panel">
+            <h1 class="h4 mb-3">เข้าสู่ระบบ</h1>
 
             <?php foreach ($flashes as $f): ?>
                 <div class="alert alert-<?= e($f['type']) ?> py-2"><?= e($f['message']) ?></div>
@@ -119,30 +102,32 @@ $flashes = take_flashes();
                 <div class="mb-3">
                     <label class="form-label" for="username">ชื่อผู้ใช้</label>
                     <div class="input-group">
-                        <span class="input-group-text"><i class="bi bi-person"></i></span>
                         <input type="text" id="username" name="username" class="form-control" value="<?= old('username') ?>" autocomplete="username" required autofocus>
                     </div>
                 </div>
                 <div class="mb-4">
                     <label class="form-label" for="password">รหัสผ่าน</label>
                     <div class="input-group">
-                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
                         <input type="password" id="password" name="password" class="form-control" autocomplete="current-password" required>
                         <button class="btn btn-light" type="button" id="togglePw" aria-label="แสดงรหัสผ่าน"><i class="bi bi-eye"></i></button>
                     </div>
                 </div>
-                <button type="submit" class="btn btn-primary btn-lg w-100">เข้าสู่ระบบ</button>
+                <button type="submit" class="btn btn-primary w-100">เข้าสู่ระบบ</button>
             </form>
 
-            <p class="text-center mt-4 mb-4 text-muted">ยังไม่มีบัญชีผู้เช่า? <a href="register.php" class="fw-semibold">สมัครเข้าพัก</a></p>
+            <p class="text-center mt-3 mb-0">ยังไม่มีบัญชีผู้เช่า? <a href="register.php" class="fw-semibold">สมัครเข้าพัก</a></p>
+    </div>
 
-            <div class="demo-box">
+    <div class="demo-box">
                 <div class="fw-semibold mb-1">Demo</div>
                 <div class="d-flex justify-content-between"><span>แอดมิน: admin / admin123</span><button type="button" data-fill="admin|admin123">กรอกให้</button></div>
                 <div class="d-flex justify-content-between"><span>ผู้เช่า: tenant / tenant123</span><button type="button" data-fill="tenant|tenant123">กรอกให้</button></div>
             </div>
-        </div>
-    </section>
+
+    <div class="login-foot">
+        <?= e(setting('dorm_address')) ?><br>
+        สำนักงาน <?= e(setting('dorm_phone')) ?> (ลืมรหัสผ่านติดต่อที่นี่)
+    </div>
 </div>
 <script>
     document.getElementById('togglePw').addEventListener('click', function () {

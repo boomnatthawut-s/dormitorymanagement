@@ -109,7 +109,7 @@ if (!empty($_GET['room'])) {
         $assets = db_all('SELECT * FROM room_asset WHERE room_id = ? ORDER BY asset_name', [$selected['room_id']]);
     }
 }
-$counts = array_count_values(array_column($rooms, 'room_status'));
+$roomCounts = array_count_values(array_column($rooms, 'room_status'));
 
 $pageTitle = 'ห้องพักและทรัพย์สิน';
 $active = 'rooms';
@@ -118,7 +118,7 @@ require __DIR__ . '/includes/header.php';
 <div class="page-head">
     <div>
         <h1>ห้องพักและทรัพย์สิน</h1>
-        <p>ทั้งหมด <?= count($rooms) ?> ห้อง · ว่าง <?= $counts['ว่าง'] ?? 0 ?> · มีผู้เช่า <?= $counts['ไม่ว่าง'] ?? 0 ?> · จอง <?= $counts['จอง'] ?? 0 ?> · ปิดปรับปรุง <?= $counts['ปิดปรับปรุง'] ?? 0 ?></p>
+        <p>ทั้งหมด <?= count($rooms) ?> ห้อง · ว่าง <?= $roomCounts['ว่าง'] ?? 0 ?> · มีผู้เช่า <?= $roomCounts['ไม่ว่าง'] ?? 0 ?> · จอง <?= $roomCounts['จอง'] ?? 0 ?> · ปิดปรับปรุง <?= $roomCounts['ปิดปรับปรุง'] ?? 0 ?></p>
     </div>
     <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#roomForm" data-mode="create"><i class="bi bi-plus-lg me-1"></i>เพิ่มห้อง</button>
 </div>

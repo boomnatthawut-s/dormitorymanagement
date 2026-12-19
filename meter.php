@@ -156,11 +156,11 @@ require __DIR__ . '/includes/header.php';
     </form>
 </div>
 
-<div class="row g-3 mb-4">
-    <div class="col-sm-4"><div class="panel stat"><div class="stat-label">ออกบิลแล้ว</div><div class="stat-value"><?= count($billed) ?> <span class="fs-6 text-muted fw-normal">/ <?= count($rows) ?> ห้อง</span></div>
+<div class="panel row g-0 mx-0 mb-4 stat-row">
+    <div class="col-sm-4"><div class="stat"><div class="stat-label">ออกบิลแล้ว</div><div class="stat-value"><?= count($billed) ?> <span class="fs-6 text-muted fw-normal">/ <?= count($rows) ?> ห้อง</span></div>
         <div class="mini-bar"><span style="width: <?= $rows ? round(count($billed) / count($rows) * 100) : 0 ?>%"></span></div></div></div>
-    <div class="col-sm-4"><div class="panel stat"><div class="stat-label">ยอดเรียกเก็บรอบนี้</div><div class="stat-value"><?= money($totalBilled) ?></div></div></div>
-    <div class="col-sm-4"><div class="panel stat"><div class="stat-label">ชำระแล้ว</div><div class="stat-value"><?= count(array_filter($billed, fn($b) => $b['bill_status'] === 'paid')) ?> <span class="fs-6 text-muted fw-normal">บิล</span></div></div></div>
+    <div class="col-sm-4"><div class="stat"><div class="stat-label">ยอดเรียกเก็บรอบนี้</div><div class="stat-value"><?= money($totalBilled) ?></div></div></div>
+    <div class="col-sm-4"><div class="stat"><div class="stat-label">ชำระแล้ว</div><div class="stat-value"><?= count(array_filter($billed, fn($b) => $b['bill_status'] === 'paid')) ?> <span class="fs-6 text-muted fw-normal">บิล</span></div></div></div>
 </div>
 
 <div class="panel">

@@ -103,19 +103,19 @@ function invalid(array $errors, string $key): string
     <title>สมัครเข้าพัก · <?= e(APP_NAME) ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="assets/css/app.css?v=<?= filemtime(__DIR__ . '/assets/css/app.css') ?>" rel="stylesheet">
     <style>
         .room-option input { position: absolute; opacity: 0; }
         .room-option .room-tile { cursor: pointer; height: 100%; }
-        .room-option input:checked + .room-tile { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(23,42,78,.18); background: var(--primary-soft); }
+        .room-option input:checked + .room-tile { border-color: var(--primary); outline: 2px solid var(--primary); }
         .room-option input:focus-visible + .room-tile { outline: 2px solid var(--primary); outline-offset: 2px; }
     </style>
     <link rel="icon" type="image/png" href="assets/img/favicon.png">
 </head>
-<body style="background:var(--bg)">
+<body>
 <div class="container py-4 py-md-5" style="max-width: 880px">
     <a href="login.php" class="d-inline-block mb-4"><img src="assets/img/logo.png" alt="<?= e(APP_NAME) ?>" class="auth-logo"></a>
 
@@ -131,7 +131,7 @@ function invalid(array $errors, string $key): string
             <form method="post" novalidate>
                 <?= csrf_field() ?>
 
-                <div class="form-section"><i class="bi bi-door-open"></i> 1. เลือกห้องพัก</div>
+                <div class="form-section">1. เลือกห้องพัก</div>
                 <?php if (!$rooms): ?>
                     <div class="empty panel"><i class="bi bi-door-closed"></i><div class="title">ขณะนี้ห้องเต็มทุกห้อง</div>กรุณาติดต่อสำนักงาน โทร <?= e(setting('dorm_phone')) ?></div>
                 <?php else: ?>
@@ -161,7 +161,7 @@ function invalid(array $errors, string $key): string
                     </div>
                 <?php endif; ?>
 
-                <div class="form-section"><i class="bi bi-person"></i> 2. ข้อมูลผู้เช่า</div>
+                <div class="form-section">2. ข้อมูลผู้เช่า</div>
                 <div class="row g-3">
                     <div class="col-md-6">
                         <label class="form-label" for="tenant_fname">ชื่อ</label>
@@ -184,7 +184,7 @@ function invalid(array $errors, string $key): string
                     </div>
                 </div>
 
-                <div class="form-section"><i class="bi bi-key"></i> 3. บัญชีสำหรับเข้าสู่ระบบ</div>
+                <div class="form-section">3. บัญชีสำหรับเข้าสู่ระบบ</div>
                 <div class="row g-3">
                     <div class="col-md-4">
                         <label class="form-label" for="username">ชื่อผู้ใช้</label>
@@ -203,7 +203,7 @@ function invalid(array $errors, string $key): string
                     </div>
                 </div>
 
-                <div class="form-section"><i class="bi bi-telephone"></i> 4. ผู้ปกครอง / ผู้ติดต่อฉุกเฉิน</div>
+                <div class="form-section">4. ผู้ปกครอง / ผู้ติดต่อฉุกเฉิน</div>
                 <div class="row g-3">
                     <div class="col-md-6">
                         <label class="form-label" for="parent_fname">ชื่อ</label>

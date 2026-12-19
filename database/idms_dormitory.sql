@@ -31,7 +31,7 @@ CREATE TABLE `admin` (
 
 LOCK TABLES `admin` WRITE;
 /*!40000 ALTER TABLE `admin` DISABLE KEYS */;
-INSERT INTO `admin` VALUES ('ADM01','admin','$2y$10$8LlF5/qlLWlvC4zxX/qSh.tG6BH4l22VwCXl.nGECdVhvKojI9RAC','วรวุฒิ','ผู้ดูแล','0812345678','admin@chatsirikan.test');
+INSERT INTO `admin` VALUES ('ADM01','admin','$2y$10$8LlF5/qlLWlvC4zxX/qSh.tG6BH4l22VwCXl.nGECdVhvKojI9RAC','วรวุฒิ','ผู้ดูแล','0812345678','admin@chattharikan.test');
 /*!40000 ALTER TABLE `admin` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `bill`;
@@ -217,7 +217,7 @@ CREATE TABLE `setting` (
 
 LOCK TABLES `setting` WRITE;
 /*!40000 ALTER TABLE `setting` DISABLE KEYS */;
-INSERT INTO `setting` VALUES ('bank_account','123-4-56789-0'),('bank_account_name','หอพักฉัตรศิริกาญจน์'),('bank_name','ธนาคารไทยพาณิชย์ (SCB)'),('deposit_default','5000'),('dorm_address','99/9 ถนนพหลโยธิน แขวงลาดยาว เขตจตุจักร กรุงเทพฯ 10900'),('dorm_name','หอพักฉัตรศิริกาญจน์'),('dorm_phone','02-123-4567'),('due_day','10'),('electric_rate','8'),('penalty_cap','1500'),('penalty_per_day','50'),('water_flat','150');
+INSERT INTO `setting` VALUES ('bank_account','123-4-56789-0'),('bank_account_name','หอพักฉัตรฑริกาญจน์'),('bank_name','ธนาคารไทยพาณิชย์ (SCB)'),('deposit_default','5000'),('dorm_address','99/9 ถนนพหลโยธิน แขวงลาดยาว เขตจตุจักร กรุงเทพฯ 10900'),('dorm_name','หอพักฉัตรฑริกาญจน์'),('dorm_phone','02-123-4567'),('due_day','10'),('electric_rate','8'),('penalty_cap','1500'),('penalty_per_day','50'),('water_flat','150');
 /*!40000 ALTER TABLE `setting` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `tenant`;

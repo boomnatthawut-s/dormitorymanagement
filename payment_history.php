@@ -25,10 +25,10 @@ require __DIR__ . '/includes/header.php';
     </div>
 </div>
 
-<div class="row g-3 mb-4">
-    <div class="col-sm-4"><div class="panel stat"><div class="stat-label"><span class="stat-icon tone-success"><i class="bi bi-check2-circle"></i></span>ชำระแล้วทั้งหมด</div><div class="stat-value"><?= money($paidTotal) ?></div></div></div>
-    <div class="col-sm-4"><div class="panel stat"><div class="stat-label"><span class="stat-icon tone-danger"><i class="bi bi-hourglass"></i></span>ค้างชำระ</div><div class="stat-value"><?= money($unpaidTotal) ?></div></div></div>
-    <div class="col-sm-4"><div class="panel stat"><div class="stat-label"><span class="stat-icon tone-warning"><i class="bi bi-lightning"></i></span>ใช้ไฟเฉลี่ย</div><div class="stat-value"><?= number_format($avgUnits) ?> <span class="fs-6 fw-normal text-muted">หน่วย/เดือน</span></div></div></div>
+<div class="panel row g-0 mx-0 mb-4 stat-row">
+    <div class="col-sm-4"><div class="stat"><div class="stat-label">ชำระแล้วทั้งหมด</div><div class="stat-value"><?= money($paidTotal) ?></div></div></div>
+    <div class="col-sm-4"><div class="stat"><div class="stat-label">ค้างชำระ</div><div class="stat-value"><?= money($unpaidTotal) ?></div></div></div>
+    <div class="col-sm-4"><div class="stat"><div class="stat-label">ใช้ไฟเฉลี่ย</div><div class="stat-value"><?= number_format($avgUnits) ?> <span class="fs-6 fw-normal text-muted">หน่วย/เดือน</span></div></div></div>
 </div>
 
 <div class="panel">

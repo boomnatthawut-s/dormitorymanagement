@@ -171,7 +171,7 @@ require __DIR__ . '/includes/header.php';
                 <div class="modal-body">
                     <div class="row g-4">
                         <div class="col-md-6">
-                            <div class="form-section mt-0"><i class="bi bi-file-earmark-text"></i> สัญญา</div>
+                            <div class="form-section mt-0">สัญญา</div>
                             <dl class="kv">
                                 <dt>ห้อง</dt><dd><?= e($c['room_id']) ?> · <?= e($c['room_type']) ?></dd>
                                 <dt>ค่าเช่า</dt><dd><?= money($c['monthly_rent']) ?>/เดือน</dd>
@@ -179,7 +179,7 @@ require __DIR__ . '/includes/header.php';
                                 <dt>ทำสัญญา</dt><dd><?= thai_date($c['signed_date']) ?></dd>
                                 <dt>ระยะสัญญา</dt><dd><?= thai_date($c['start_date']) ?> – <?= thai_date($c['end_date']) ?></dd>
                             </dl>
-                            <div class="form-section"><i class="bi bi-person"></i> ผู้เช่า</div>
+                            <div class="form-section">ผู้เช่า</div>
                             <dl class="kv">
                                 <dt>ชื่อ</dt><dd><?= e($c['tenant_fname'] . ' ' . $c['tenant_lname']) ?></dd>
                                 <dt>โทร</dt><dd><a href="tel:<?= e($c['tenant_phone']) ?>"><?= e($c['tenant_phone']) ?></a></dd>
@@ -188,7 +188,7 @@ require __DIR__ . '/includes/header.php';
                             </dl>
                         </div>
                         <div class="col-md-6">
-                            <div class="form-section mt-0"><i class="bi bi-calendar-plus"></i> ต่อสัญญา</div>
+                            <div class="form-section mt-0">ต่อสัญญา</div>
                             <form method="post" class="d-flex gap-2 mb-2">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="contract_id" value="<?= e($c['contract_id']) ?>">
@@ -197,7 +197,7 @@ require __DIR__ . '/includes/header.php';
                             </form>
                             <div class="form-text mb-3">นับต่อจากวันสิ้นสุดเดิม <?= thai_date($c['end_date']) ?></div>
 
-                            <div class="form-section"><i class="bi bi-box-arrow-right"></i> แจ้งย้ายออก / สิ้นสุดสัญญา</div>
+                            <div class="form-section">แจ้งย้ายออก / สิ้นสุดสัญญา</div>
                             <?php if ($c['unpaid']): ?>
                                 <div class="alert alert-soft-warning py-2 small"><i class="bi bi-exclamation-triangle me-1"></i>มีบิลค้างชำระ <?= (int)$c['unpaid'] ?> บิล รวม <?= money($c['unpaid_total']) ?> (หักจากค่าประกันหรือเก็บก่อนย้ายออก)</div>
                             <?php endif; ?>

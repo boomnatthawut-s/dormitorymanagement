@@ -112,8 +112,7 @@ require __DIR__ . '/includes/header.php';
                 <input type="hidden" name="bill_id" value="<?= e($current['bill_id']) ?>">
                 <div class="panel-head"><h2>แจ้งโอนเงิน</h2></div>
                 <div class="panel-body">
-                    <div class="d-flex align-items-center gap-3 p-3 rounded-3 mb-4" style="background:var(--primary-soft)">
-                        <span class="stat-icon" style="background:#fff;color:var(--primary);width:46px;height:46px;font-size:20px"><i class="bi bi-bank"></i></span>
+                    <div class="d-flex align-items-center gap-3 p-3 rounded-3 mb-4" style="border:1px solid var(--line)">
                         <div class="flex-grow-1">
                             <div class="small text-muted"><?= e(setting('bank_name')) ?></div>
                             <div class="fs-5 fw-bold num" id="acct"><?= e(setting('bank_account')) ?></div>

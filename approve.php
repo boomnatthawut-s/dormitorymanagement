@@ -82,7 +82,7 @@ require __DIR__ . '/includes/header.php';
                     <div class="panel-body flex-grow-1">
                         <div class="row g-3">
                             <div class="col-sm-6">
-                                <div class="form-section mt-0"><i class="bi bi-door-open"></i> ห้องที่จอง</div>
+                                <div class="form-section mt-0">ห้องที่จอง</div>
                                 <dl class="kv">
                                     <dt>ห้อง</dt><dd><span class="room-code"><?= e($r['room_id']) ?></span> <?= e($r['room_type']) ?></dd>
                                     <dt>ค่าเช่า</dt><dd class="num"><?= money($r['monthly_rent']) ?></dd>
@@ -90,7 +90,7 @@ require __DIR__ . '/includes/header.php';
                                 </dl>
                             </div>
                             <div class="col-sm-6">
-                                <div class="form-section mt-0"><i class="bi bi-person"></i> ติดต่อ</div>
+                                <div class="form-section mt-0">ติดต่อ</div>
                                 <dl class="kv">
                                     <dt>โทร</dt><dd><a href="tel:<?= e($r['tenant_phone']) ?>"><?= e($r['tenant_phone']) ?></a></dd>
                                     <dt>LINE</dt><dd><?= e($r['tenant_lineid'] ?: '-') ?></dd>
@@ -98,7 +98,7 @@ require __DIR__ . '/includes/header.php';
                                 </dl>
                             </div>
                             <div class="col-12">
-                                <div class="form-section mt-0"><i class="bi bi-telephone"></i> ผู้ปกครอง</div>
+                                <div class="form-section mt-0">ผู้ปกครอง</div>
                                 <?php if ($r['parent_fname']): ?>
                                     <div><?= e($r['parent_fname'] . ' ' . $r['parent_lname']) ?> (<?= e($r['relation_tenant']) ?>) · <a href="tel:<?= e($r['parent_phone']) ?>"><?= e($r['parent_phone']) ?></a></div>
                                     <div class="small text-muted"><?= e($r['parent_address']) ?></div>

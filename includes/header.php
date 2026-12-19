@@ -18,7 +18,7 @@ if ($role === 'admin') {
         ['งานประจำวัน', null],
         ['approve', 'approve.php', 'bi-person-check', 'อนุมัติผู้เช่าใหม่', (int)$counts['approvals']],
         ['meter', 'meter.php', 'bi-lightning-charge', 'จดมิเตอร์และออกบิล', 0],
-        ['payments', 'admin_payment.php', 'bi-credit-card-2-front', 'ตรวจสอบการชำระเงิน', (int)$counts['payments']],
+        ['payments', 'admin_payment.php', 'bi-credit-card-2-front', 'ตรวจสลิปโอนเงิน', (int)$counts['payments']],
         ['maintenance', 'admin_maintenance.php', 'bi-tools', 'จัดการแจ้งซ่อม', (int)$counts['repairs']],
         ['ข้อมูล', null],
         ['history', 'admin_history.php', 'bi-file-earmark-text', 'สัญญาและประวัติบิล', 0],
@@ -54,7 +54,7 @@ $initial = mb_substr($displayName, 0, 1);
     <title><?= e($pageTitle) ?> · <?= e(APP_NAME) ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="assets/css/app.css?v=<?= filemtime(__DIR__ . '/../assets/css/app.css') ?>" rel="stylesheet">
@@ -64,14 +64,10 @@ $initial = mb_substr($displayName, 0, 1);
 <div class="app">
     <aside class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar" aria-label="เมนูหลัก">
         <div class="sidebar-brand">
-            <a href="index.php" class="brand">
-                <img src="assets/img/logo-mark-white.png" alt="" class="brand-logo">
-                <span>
-                    <span class="brand-name">ฉัตรศิริกาญจน์</span>
-                    <span class="brand-sub">ระบบจัดการหอพัก</span>
-                </span>
+            <a href="index.php" aria-label="หน้าหลัก">
+                <img src="assets/img/logo.png" alt="<?= e(APP_NAME) ?>">
             </a>
-            <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="ปิดเมนู"></button>
+            <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="ปิดเมนู"></button>
         </div>
         <nav class="sidebar-nav">
             <?php foreach ($menu as $item): ?>
@@ -96,7 +92,7 @@ $initial = mb_substr($displayName, 0, 1);
             <button class="btn btn-icon d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="เปิดเมนู">
                 <i class="bi bi-list"></i>
             </button>
-            <div class="topbar-date d-none d-md-block"><i class="bi bi-calendar3 me-1"></i><?= thai_date(date('Y-m-d')) ?></div>
+            <div class="topbar-date d-none d-md-block"><?= thai_date(date('Y-m-d')) ?></div>
             <div class="dropdown ms-auto">
                 <button class="user-btn" data-bs-toggle="dropdown" aria-expanded="false">
                     <span class="avatar"><?= e($initial) ?></span>
@@ -106,7 +102,7 @@ $initial = mb_substr($displayName, 0, 1);
                     </span>
                     <i class="bi bi-chevron-down small text-muted"></i>
                 </button>
-                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                <ul class="dropdown-menu dropdown-menu-end">
                     <?php if ($role === 'tenant'): ?>
                         <li><a class="dropdown-item" href="profile.php"><i class="bi bi-person-gear me-2"></i>ข้อมูลส่วนตัว</a></li>
                     <?php else: ?>
