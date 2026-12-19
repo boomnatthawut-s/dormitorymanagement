@@ -29,7 +29,7 @@ $open = array_values(array_filter($all, fn($r) => !in_array($r['repair_status'],
 $closed = array_values(array_filter($all, fn($r) => in_array($r['repair_status'], ['เสร็จสิ้น', 'ยกเลิก'], true)));
 $costYear = array_sum(array_map(fn($r) => substr($r['request_date'], 0, 4) === date('Y') ? (float)$r['spare_part_cost'] : 0, $all));
 
-$pageTitle = 'จัดการแจ้งซ่อม';
+$pageTitle = 'งานซ่อม';
 $active = 'maintenance';
 require __DIR__ . '/includes/header.php';
 
@@ -69,7 +69,7 @@ function repair_table(array $rows, string $tab): void
 ?>
 <div class="page-head">
     <div>
-        <h1>จัดการแจ้งซ่อม</h1>
+        <h1>งานซ่อม</h1>
         <p>ค่าซ่อมบำรุงปี <?= date('Y') + 543 ?> รวม <?= money($costYear) ?></p>
     </div>
 </div>

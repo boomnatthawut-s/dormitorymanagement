@@ -28,6 +28,47 @@ function bill_editable(array $b): bool
     return $latest === $b['record_id'];
 }
 
+// คืนค่า [เลขบิล, ห้อง, ยอดรวม]
+function create_bill(string $contractId, string $month, float $meter, float $firstPrev, float $rate, float $water, ?float $rent, string $due): array
+{
+    $contract = db_one(
+        "SELECT c.*, r.monthly_rent FROM contract c JOIN room r ON r.room_id = c.room_id
+         WHERE c.contract_id = ? AND c.contract_status = 'active'",
+        [$contractId]
+    );
+    if (!$contract) {
+        throw new RuntimeException('ไม่พบสัญญาที่ใช้งานอยู่');
+    }
+    $room = $contract['room_id'];
+    if (db_val('SELECT COUNT(*) FROM bill WHERE room_id = ? AND bill_month = ?', [$room, $month])) {
+        throw new RuntimeException("ห้อง $room มีบิลรอบ " . thai_month($month) . ' แล้ว');
+    }
+    // ห้องที่ไม่เคยจดมิเตอร์ ใช้เลขตั้งต้นที่กรอกมา
+    $prev = (float)(db_val('SELECT electric_meter FROM utility_record WHERE room_id = ? ORDER BY record_date DESC, record_id DESC LIMIT 1', [$room]) ?? $firstPrev);
+    if ($meter < $prev) {
+        throw new RuntimeException("ห้อง $room: เลขใหม่ ($meter) น้อยกว่าเลขเดิม ($prev)");
+    }
+    $rent = $rent ?? (float)$contract['monthly_rent'];
+    $units = $meter - $prev;
+    $elec = round($units * $rate, 2);
+    $total = $rent + $elec + $water;
+    $billId = transaction(function () use ($room, $prev, $meter, $rate, $water, $rent, $due, $units, $elec, $total, $month, $contract) {
+        $rid = next_id('utility_record', 'record_id', 'REC', 3);
+        db_exec(
+            'INSERT INTO utility_record (record_id, room_id, record_date, prev_meter, electric_meter, electric_rate, water_rate) VALUES (?, ?, CURDATE(), ?, ?, ?, ?)',
+            [$rid, $room, $prev, $meter, $rate, $water]
+        );
+        $bid = next_id('bill', 'bill_id', 'BIL', 3);
+        db_exec(
+            "INSERT INTO bill (bill_id, bill_month, bill_date, due_date, room_rent, electric_units, electric_total, water_total, penalty_total, net_total, bill_status, record_id, room_id, contract_id)
+             VALUES (?, ?, CURDATE(), ?, ?, ?, ?, ?, 0, ?, 'pending', ?, ?, ?)",
+            [$bid, $month, $due, $rent, $units, $elec, $water, $total, $rid, $room, $contract['contract_id']]
+        );
+        return $bid;
+    });
+    return [$billId, $room, $total];
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
     $meter = (float)($_POST['electric_meter'] ?? 0);
@@ -37,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $due = $_POST['due_date'] ?? '';
 
     try {
-        if (!in_array($action, ['create', 'update', 'delete'], true)) {
+        if (!in_array($action, ['create', 'batch', 'update', 'delete'], true)) {
             throw new RuntimeException('คำสั่งไม่ถูกต้อง');
         }
         if ($action !== 'delete' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $due)) {
@@ -45,36 +86,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($action === 'create') {
-            $contract = db_one("SELECT * FROM contract WHERE contract_id = ? AND contract_status = 'active'", [$_POST['contract_id'] ?? '']);
-            if (!$contract) {
-                throw new RuntimeException('ไม่พบสัญญาที่ใช้งานอยู่');
+            [$billId, $room, $total] = create_bill($_POST['contract_id'] ?? '', $month, $meter, (float)($_POST['prev_meter'] ?? 0), $rate, $water, $rent, $due);
+            flash('success', "ออกบิล $billId ห้อง $room ยอด " . money($total) . ' แล้ว');
+        } elseif ($action === 'batch') {
+            $done = [];
+            $sum = 0;
+            $failed = [];
+            foreach ((array)($_POST['meters'] ?? []) as $cid => $value) {
+                if (!is_string($value) || trim($value) === '') {
+                    continue;
+                }
+                try {
+                    if (!is_numeric($value)) {
+                        throw new RuntimeException('เลขมิเตอร์ต้องเป็นตัวเลข');
+                    }
+                    [, $room, $total] = create_bill((string)$cid, $month, (float)$value, (float)($_POST['prevs'][$cid] ?? 0),
+                        (float)setting('electric_rate'), (float)setting('water_flat'), null, $due);
+                    $done[] = $room;
+                    $sum += $total;
+                } catch (RuntimeException $e) {
+                    $failed[$cid] = $value;
+                    flash('danger', $e->getMessage());
+                }
             }
-            $room = $contract['room_id'];
-            if (db_val('SELECT COUNT(*) FROM bill WHERE room_id = ? AND bill_month = ?', [$room, $month])) {
-                throw new RuntimeException("ห้อง $room มีบิลรอบ " . thai_month($month) . ' แล้ว');
+            $_SESSION['meter_retry'] = $failed;
+            if ($done) {
+                flash('success', 'ออกบิลแล้ว ' . count($done) . ' ห้อง (' . implode(', ', $done) . ') รวม ' . money($sum));
+            } elseif (!$failed) {
+                flash('warning', 'ยังไม่ได้กรอกเลขมิเตอร์');
             }
-            $prev = (float)(db_val('SELECT electric_meter FROM utility_record WHERE room_id = ? ORDER BY record_date DESC, record_id DESC LIMIT 1', [$room])
-                ?? ($_POST['prev_meter'] ?? 0));
-            if ($meter < $prev) {
-                throw new RuntimeException("เลขมิเตอร์ใหม่ ($meter) ต้องไม่น้อยกว่าเลขเดิม ($prev)");
-            }
-            $units = $meter - $prev;
-            $elec = round($units * $rate, 2);
-            $billId = transaction(function () use ($room, $prev, $meter, $rate, $water, $rent, $due, $units, $elec, $month, $contract) {
-                $rid = next_id('utility_record', 'record_id', 'REC', 3);
-                db_exec(
-                    'INSERT INTO utility_record (record_id, room_id, record_date, prev_meter, electric_meter, electric_rate, water_rate) VALUES (?, ?, CURDATE(), ?, ?, ?, ?)',
-                    [$rid, $room, $prev, $meter, $rate, $water]
-                );
-                $bid = next_id('bill', 'bill_id', 'BIL', 3);
-                db_exec(
-                    "INSERT INTO bill (bill_id, bill_month, bill_date, due_date, room_rent, electric_units, electric_total, water_total, penalty_total, net_total, bill_status, record_id, room_id, contract_id)
-                     VALUES (?, ?, CURDATE(), ?, ?, ?, ?, ?, 0, ?, 'pending', ?, ?, ?)",
-                    [$bid, $month, $due, $rent, $units, $elec, $water, $rent + $elec + $water, $rid, $room, $contract['contract_id']]
-                );
-                return $bid;
-            });
-            flash('success', "ออกบิล $billId ห้อง $room ยอด " . money($rent + $elec + $water) . ' แล้ว');
         } else {
             $bill = db_one('SELECT b.*, u.prev_meter FROM bill b JOIN utility_record u ON u.record_id = b.record_id WHERE b.bill_id = ?', [$_POST['bill_id'] ?? '']);
             if (!$bill) {
@@ -132,6 +172,9 @@ $rows = db_all(
     [$month, $monthEnd]
 );
 $billed = array_filter($rows, fn($r) => $r['bill_id']);
+$waiting = array_filter($rows, fn($r) => !$r['bill_id']);
+$retry = $_SESSION['meter_retry'] ?? [];
+unset($_SESSION['meter_retry']);
 $totalBilled = array_sum(array_column($billed, 'net_total'));
 $defaultDue = default_due_date($month);
 $months = [];
@@ -139,13 +182,13 @@ for ($i = 0; $i < 12; $i++) {
     $months[] = date('Y-m', strtotime(date('Y-m-01') . " -$i month"));
 }
 
-$pageTitle = 'จดมิเตอร์และออกบิล';
+$pageTitle = 'จดมิเตอร์ / ออกบิล';
 $active = 'meter';
 require __DIR__ . '/includes/header.php';
 ?>
 <div class="page-head">
     <div>
-        <h1>จดมิเตอร์และออกบิล</h1>
+        <h1>จดมิเตอร์ / ออกบิล</h1>
         <p>อัตราค่าไฟ <?= money(setting('electric_rate')) ?>/หน่วย · ค่าน้ำเหมาจ่าย <?= money(setting('water_flat')) ?>/เดือน · <a href="settings.php">เปลี่ยนอัตรา</a></p>
     </div>
     <form method="get" class="d-flex align-items-center gap-2">
@@ -156,16 +199,55 @@ require __DIR__ . '/includes/header.php';
     </form>
 </div>
 
-<div class="panel row g-0 mx-0 mb-4 stat-row">
+<div class="panel row g-0 mx-0 mb-4 stat-row d-none d-md-flex">
     <div class="col-sm-4"><div class="stat"><div class="stat-label">ออกบิลแล้ว</div><div class="stat-value"><?= count($billed) ?> <span class="fs-6 text-muted fw-normal">/ <?= count($rows) ?> ห้อง</span></div>
         <div class="mini-bar"><span style="width: <?= $rows ? round(count($billed) / count($rows) * 100) : 0 ?>%"></span></div></div></div>
     <div class="col-sm-4"><div class="stat"><div class="stat-label">ยอดเรียกเก็บรอบนี้</div><div class="stat-value"><?= money($totalBilled) ?></div></div></div>
     <div class="col-sm-4"><div class="stat"><div class="stat-label">ชำระแล้ว</div><div class="stat-value"><?= count(array_filter($billed, fn($b) => $b['bill_status'] === 'paid')) ?> <span class="fs-6 text-muted fw-normal">บิล</span></div></div></div>
 </div>
 
+<?php if ($waiting): ?>
+<form method="post" class="panel mb-4" id="batchForm" data-rate="<?= (float)setting('electric_rate') ?>" data-water="<?= (float)setting('water_flat') ?>">
+    <?= csrf_field() ?>
+    <input type="hidden" name="bill_month" value="<?= e($month) ?>">
+    <div class="panel-head flex-wrap">
+        <div><h2>ยังไม่ออกบิล <?= count($waiting) ?> ห้อง</h2><div class="sub">กรอกเลขมิเตอร์แล้วกด Enter เพื่อไปห้องถัดไป ห้องที่ยังไม่ได้จดให้เว้นว่างไว้</div></div>
+        <label class="d-flex align-items-center gap-2 text-nowrap">ครบกำหนด <input type="date" name="due_date" class="form-control" value="<?= e($defaultDue) ?>" required></label>
+    </div>
+    <table class="table table-x meter-entry">
+        <thead><tr><th>ห้อง</th><th class="text-end">เลขเดิม</th><th>เลขใหม่</th><th class="text-end">ยอดบิล</th><th class="d-none d-md-table-cell"></th></tr></thead>
+        <tbody>
+        <?php foreach ($waiting as $r): $cid = $r['contract_id']; ?>
+            <tr data-rent="<?= (float)$r['monthly_rent'] ?>">
+                <td><span class="room-code"><?= e($r['room_id']) ?></span><span class="cell-sub"><?= e($r['tenant_fname']) ?><span class="d-none d-md-inline"> <?= e($r['tenant_lname']) ?></span></span></td>
+                <td class="text-end num">
+                    <?php if ($r['last_meter'] === null): ?>
+                        <input type="number" step="0.01" min="0" name="prevs[<?= e($cid) ?>]" value="0" class="form-control text-end" data-prev aria-label="เลขตั้งต้นห้อง <?= e($r['room_id']) ?>">
+                    <?php else: ?>
+                        <span data-prev="<?= (float)$r['last_meter'] ?>"><?= number_format((float)$r['last_meter']) ?></span>
+                    <?php endif; ?>
+                </td>
+                <td><input type="number" inputmode="decimal" step="0.01" min="0" name="meters[<?= e($cid) ?>]" value="<?= e($retry[$cid] ?? '') ?>" class="form-control" data-meter aria-label="เลขมิเตอร์ใหม่ห้อง <?= e($r['room_id']) ?>"><span class="cell-sub" data-units></span></td>
+                <td class="text-end num fw-semibold" data-total>-</td>
+                <td class="text-end d-none d-md-table-cell"><button type="button" class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#billForm"
+                    data-bill='<?= e(json_encode(['mode' => 'create', 'contract_id' => $cid, 'room' => $r['room_id'], 'first' => $r['last_meter'] === null,
+                        'prev' => (float)($r['last_meter'] ?? 0), 'meter' => '', 'rate' => (float)setting('electric_rate'), 'water' => (float)setting('water_flat'),
+                        'rent' => (float)$r['monthly_rent'], 'due' => $defaultDue], JSON_UNESCAPED_UNICODE)) ?>'>ปรับยอดเอง</button></td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+    <div class="panel-foot save-bar">
+        <span id="batchSummary">ยังไม่ได้กรอกเลขมิเตอร์</span>
+        <button name="action" value="batch" class="btn btn-primary btn-lg" id="batchSubmit" disabled>ออกบิล</button>
+    </div>
+</form>
+<?php endif; ?>
+
+<?php if ($billed || !$rows): ?>
 <div class="panel">
     <div class="panel-head">
-        <h2>รอบบิล <?= thai_month($month) ?></h2>
+        <h2>ออกบิลแล้ว · รอบ <?= thai_month($month) ?></h2>
         <div class="search"><i class="bi bi-search"></i><input type="search" class="form-control form-control-sm" placeholder="ค้นหาห้อง / ผู้เช่า" data-table-search="#meterTable" aria-label="ค้นหา"></div>
     </div>
     <div class="table-responsive">
@@ -175,12 +257,10 @@ require __DIR__ . '/includes/header.php';
             <?php if (!$rows): ?>
                 <tr><td colspan="7"><div class="empty"><i class="bi bi-inbox"></i>ไม่มีสัญญาเช่าในรอบบิลนี้</div></td></tr>
             <?php endif; ?>
-            <?php foreach ($rows as $r):
-                $prev = $r['last_meter'] ?? 0; ?>
+            <?php foreach ($billed as $r): ?>
                 <tr data-row>
                     <td><span class="room-code"><?= e($r['room_id']) ?></span><span class="cell-sub"><?= e($r['room_type']) ?></span></td>
                     <td><?= e($r['tenant_fname'] . ' ' . $r['tenant_lname']) ?><?= $r['contract_status'] === 'terminated' ? '<span class="cell-sub">ย้ายออกแล้ว</span>' : '' ?></td>
-                    <?php if ($r['bill_id']): ?>
                         <td class="text-end num"><?= number_format((float)$r['bill_prev']) ?> → <?= number_format((float)$r['bill_meter']) ?></td>
                         <td class="text-end num"><?= number_format((float)$r['electric_units']) ?></td>
                         <td class="text-end num fw-semibold"><?= money($r['net_total']) ?></td>
@@ -200,26 +280,13 @@ require __DIR__ . '/includes/header.php';
                                 </form>
                             <?php endif; ?>
                         </td>
-                    <?php else: ?>
-                        <td class="text-end num text-muted"><?= number_format((float)$prev) ?> → ?</td>
-                        <td class="text-end text-muted">-</td>
-                        <td class="text-end text-muted">-</td>
-                        <td><?= badge('ยังไม่ออกบิล', 'muted') ?></td>
-                        <td class="text-end">
-                            <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#billForm"
-                                    data-bill='<?= e(json_encode(['mode' => 'create', 'contract_id' => $r['contract_id'], 'room' => $r['room_id'],
-                                        'prev' => (float)$prev, 'meter' => '', 'rate' => (float)setting('electric_rate'), 'water' => (float)setting('water_flat'),
-                                        'rent' => (float)$r['monthly_rent'], 'due' => $defaultDue], JSON_UNESCAPED_UNICODE)) ?>'>
-                                <i class="bi bi-plus-lg"></i> ออกบิล
-                            </button>
-                        </td>
-                    <?php endif; ?>
                 </tr>
             <?php endforeach; ?>
             </tbody>
         </table>
     </div>
 </div>
+<?php endif; ?>
 
 <div class="modal fade" id="billForm" tabindex="-1" aria-labelledby="billFormTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
@@ -270,12 +337,47 @@ document.getElementById('billForm').addEventListener('show.bs.modal', (e) => {
     set('action', d.mode); set('contract_id', d.contract_id); set('bill_id', d.bill_id);
     set('prev_meter', d.prev); set('electric_meter', d.meter); set('electric_rate', d.rate);
     set('water_total', d.water); set('room_rent', d.rent); set('due_date', d.due);
+    f.querySelector('[name=prev_meter]').readOnly = !d.first;
     f.querySelector('[name=electric_meter]').min = d.prev;
     document.getElementById('billFormTitle').textContent = (d.mode === 'create' ? 'ออกบิลห้อง ' : 'แก้ไขบิล ' + d.bill_id + ' · ห้อง ') + d.room;
     document.getElementById('billSubmit').textContent = d.mode === 'create' ? 'บันทึกและออกบิล' : 'บันทึกการแก้ไข';
     f.dispatchEvent(new Event('input'));
 });
 document.getElementById('billForm').addEventListener('shown.bs.modal', (e) => e.target.querySelector('[name=electric_meter]').focus());
+
+const batch = document.getElementById('batchForm');
+if (batch) {
+    const rate = +batch.dataset.rate, water = +batch.dataset.water;
+    const inputs = [...batch.querySelectorAll('[data-meter]')];
+    const update = () => {
+        let count = 0, bad = 0, sum = 0;
+        inputs.forEach((input) => {
+            const tr = input.closest('tr'), p = tr.querySelector('[data-prev]');
+            const prev = p.tagName === 'INPUT' ? +p.value : +p.dataset.prev;
+            const units = tr.querySelector('[data-units]'), total = tr.querySelector('[data-total]');
+            const empty = input.value === '', wrong = !empty && +input.value < prev;
+            input.classList.toggle('is-invalid', wrong);
+            units.classList.toggle('text-danger', wrong);
+            units.textContent = empty ? '' : wrong ? 'น้อยกว่าเลขเดิม' : (+input.value - prev).toLocaleString() + ' หน่วย';
+            const amount = +tr.dataset.rent + water + (+input.value - prev) * rate;
+            total.textContent = empty || wrong ? '-' : baht(amount);
+            if (wrong) bad++; else if (!empty) { count++; sum += amount; }
+        });
+        document.getElementById('batchSummary').textContent = bad ? 'มี ' + bad + ' ห้องที่เลขน้อยกว่าเดิม แก้ก่อนออกบิล'
+            : count ? 'กรอกแล้ว ' + count + ' จาก ' + inputs.length + ' ห้อง รวม ' + baht(sum) : 'ยังไม่ได้กรอกเลขมิเตอร์';
+        const btn = document.getElementById('batchSubmit');
+        btn.textContent = count ? 'ออกบิล ' + count + ' ห้อง' : 'ออกบิล';
+        btn.disabled = !count || bad > 0;
+    };
+    batch.addEventListener('input', update);
+    batch.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+        e.preventDefault();
+        const next = inputs[inputs.indexOf(e.target) + 1];
+        (next || document.getElementById('batchSubmit')).focus();
+    });
+    update();
+}
 </script>
 JS;
 require __DIR__ . '/includes/footer.php';

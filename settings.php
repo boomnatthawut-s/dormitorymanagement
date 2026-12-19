@@ -65,13 +65,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $admin = db_one('SELECT * FROM admin WHERE admin_id = ?', [$adminId]);
 
-$pageTitle = 'ตั้งค่าระบบ';
+$pageTitle = 'ตั้งค่า';
 $active = 'settings';
 require __DIR__ . '/includes/header.php';
 ?>
 <div class="page-head">
     <div>
-        <h1>ตั้งค่าระบบ</h1>
+        <h1>ตั้งค่า</h1>
     </div>
 </div>
 

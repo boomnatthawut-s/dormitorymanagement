@@ -12,13 +12,13 @@ $rows = db_all(
      ORDER BY c.room_id"
 );
 
-$pageTitle = 'รายชื่อผู้เช่า';
+$pageTitle = 'ผู้เช่า';
 $active = 'contacts';
 require __DIR__ . '/includes/header.php';
 ?>
 <div class="page-head">
     <div>
-        <h1>รายชื่อผู้เช่าและผู้ติดต่อฉุกเฉิน</h1>
+        <h1>ผู้เช่าและผู้ติดต่อฉุกเฉิน</h1>
         <p>ผู้เช่าปัจจุบัน <?= count($rows) ?> คน</p>
     </div>
     <button class="btn btn-light no-print" onclick="window.print()"><i class="bi bi-printer me-1"></i>พิมพ์รายชื่อ</button>

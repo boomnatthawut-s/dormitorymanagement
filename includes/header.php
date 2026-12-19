@@ -12,19 +12,19 @@ if ($role === 'admin') {
             (SELECT COUNT(*) FROM maintenance_request WHERE repair_status NOT IN ('เสร็จสิ้น','ยกเลิก')) AS repairs"
     );
     $menu = [
-        ['ภาพรวม', null],
-        ['dashboard', 'index.php', 'bi-grid-1x2', 'แดชบอร์ด', 0],
-        ['rooms', 'rooms.php', 'bi-door-open', 'ห้องพักและทรัพย์สิน', 0],
-        ['งานประจำวัน', null],
-        ['approve', 'approve.php', 'bi-person-check', 'อนุมัติผู้เช่าใหม่', (int)$counts['approvals']],
-        ['meter', 'meter.php', 'bi-lightning-charge', 'จดมิเตอร์และออกบิล', 0],
-        ['payments', 'admin_payment.php', 'bi-credit-card-2-front', 'ตรวจสลิปโอนเงิน', (int)$counts['payments']],
-        ['maintenance', 'admin_maintenance.php', 'bi-tools', 'จัดการแจ้งซ่อม', (int)$counts['repairs']],
-        ['ข้อมูล', null],
-        ['history', 'admin_history.php', 'bi-file-earmark-text', 'สัญญาและประวัติบิล', 0],
-        ['contacts', 'admin_contact.php', 'bi-person-lines-fill', 'รายชื่อผู้เช่า', 0],
-        ['settings', 'settings.php', 'bi-sliders', 'ตั้งค่าระบบ', 0],
+        ['dashboard', 'index.php', 'bi-house-door', 'หน้าหลัก', 0],
+        ['งานประจำ', null],
+        ['meter', 'meter.php', 'bi-lightning-charge', 'จดมิเตอร์ / ออกบิล', 0],
+        ['payments', 'admin_payment.php', 'bi-receipt', 'ตรวจสลิป', (int)$counts['payments']],
+        ['maintenance', 'admin_maintenance.php', 'bi-tools', 'งานซ่อม', (int)$counts['repairs']],
+        ['approve', 'approve.php', 'bi-person-plus', 'ผู้สมัครใหม่', (int)$counts['approvals']],
+        ['ข้อมูลหอพัก', null],
+        ['rooms', 'rooms.php', 'bi-door-open', 'ห้องพัก', 0],
+        ['contacts', 'admin_contact.php', 'bi-people', 'ผู้เช่า', 0],
+        ['history', 'admin_history.php', 'bi-file-earmark-text', 'สัญญาและบิลทั้งหมด', 0],
+        ['settings', 'settings.php', 'bi-gear', 'ตั้งค่า', 0],
     ];
+    $tabs = ['dashboard' => 'หน้าหลัก', 'meter' => 'ออกบิล', 'payments' => 'ตรวจสลิป', 'maintenance' => 'งานซ่อม'];
     $roleLabel = 'ผู้ดูแลระบบ';
 } else {
     $unpaid = (int)db_val(
@@ -33,14 +33,14 @@ if ($role === 'admin') {
         [tenant_id()]
     );
     $menu = [
-        ['เมนูผู้เช่า', null],
         ['dashboard', 'index.php', 'bi-house-door', 'หน้าหลัก', 0],
-        ['payment', 'payment.php', 'bi-wallet2', 'ชำระค่าเช่า', $unpaid],
-        ['bills', 'payment_history.php', 'bi-receipt', 'ประวัติบิล', 0],
+        ['payment', 'payment.php', 'bi-wallet2', 'จ่ายค่าเช่า', $unpaid],
+        ['bills', 'payment_history.php', 'bi-receipt', 'บิลย้อนหลัง', 0],
         ['maintenance', 'maintenance.php', 'bi-tools', 'แจ้งซ่อม', 0],
         ['contract', 'contract.php', 'bi-file-earmark-text', 'สัญญาเช่า', 0],
         ['profile', 'profile.php', 'bi-person-gear', 'ข้อมูลส่วนตัว', 0],
     ];
+    $tabs = ['dashboard' => 'หน้าหลัก', 'payment' => 'จ่ายเงิน', 'bills' => 'บิล', 'maintenance' => 'แจ้งซ่อม'];
     $roleLabel = 'ผู้เช่า';
 }
 $displayName = $_SESSION['fname'] ?? 'ผู้ใช้งาน';
@@ -89,9 +89,7 @@ $initial = mb_substr($displayName, 0, 1);
 
     <div class="main">
         <header class="topbar">
-            <button class="btn btn-icon d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="เปิดเมนู">
-                <i class="bi bi-list"></i>
-            </button>
+            <a href="index.php" class="d-lg-none"><img src="assets/img/logo.png" alt="<?= e(APP_NAME) ?>" class="topbar-logo"></a>
             <div class="topbar-date d-none d-md-block"><?= thai_date(date('Y-m-d')) ?></div>
             <div class="dropdown ms-auto">
                 <button class="user-btn" data-bs-toggle="dropdown" aria-expanded="false">

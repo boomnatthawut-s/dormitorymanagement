@@ -52,13 +52,13 @@ foreach ($payable as $b) {
 }
 $current = $current ?? ($payable[0] ?? null);
 
-$pageTitle = 'ชำระค่าเช่า';
+$pageTitle = 'จ่ายค่าเช่า';
 $active = 'payment';
 require __DIR__ . '/includes/header.php';
 ?>
 <div class="page-head">
     <div>
-        <h1>ชำระค่าเช่า</h1>
+        <h1>จ่ายค่าเช่า</h1>
     </div>
 </div>
 

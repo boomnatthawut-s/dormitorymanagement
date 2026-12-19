@@ -84,10 +84,10 @@ $flashes = take_flashes();
     <link href="assets/css/app.css?v=<?= filemtime(__DIR__ . '/assets/css/app.css') ?>" rel="stylesheet">
     <link rel="icon" type="image/png" href="assets/img/favicon.png">
 </head>
-<body>
+<body class="login-page">
 <div class="login">
-    <img src="assets/img/logo.png" alt="<?= e(APP_NAME) ?>" class="login-logo">
     <div class="panel">
+            <img src="assets/img/logo.png" alt="<?= e(APP_NAME) ?>" class="login-logo">
             <h1 class="h4 mb-3">เข้าสู่ระบบ</h1>
 
             <?php foreach ($flashes as $f): ?>

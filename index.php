@@ -2,7 +2,7 @@
 require __DIR__ . '/includes/bootstrap.php';
 require_login();
 
-$pageTitle = 'แดชบอร์ด';
+$pageTitle = 'หน้าหลัก';
 $active = 'dashboard';
 
 if (is_admin()) {
@@ -29,29 +29,22 @@ if (is_admin()) {
     );
     $monthly = array_reverse($monthly);
 
-    $todo = [];
-    $n = (int)db_val("SELECT COUNT(*) FROM tenant WHERE tenant_status='pending'");
-    if ($n) $todo[] = ["ผู้สมัครเข้าพักรออนุมัติ $n ราย", 'approve.php'];
-    $n = (int)db_val("SELECT COUNT(*) FROM payment WHERE verify_status='pending'");
-    if ($n) $todo[] = ["สลิปโอนเงินรอตรวจสอบ $n รายการ", 'admin_payment.php'];
-    if ($stats['overdue_count']) $todo[] = ["บิลเกินกำหนดชำระ {$stats['overdue_count']} รายการ", 'admin_history.php#bills'];
-    $n = (int)db_val("SELECT COUNT(*) FROM maintenance_request WHERE repair_status='รอดำเนินการ'");
-    if ($n) $todo[] = ["แจ้งซ่อมใหม่ยังไม่รับเรื่อง $n รายการ", 'admin_maintenance.php'];
     $billMonth = date('Y-m', strtotime('first day of last month'));
-    $n = (int)db_val(
+    $tasks = [
+        ['ตรวจสลิปโอนเงิน', (int)db_val("SELECT COUNT(*) FROM payment WHERE verify_status='pending'"), 'รายการ', 'admin_payment.php', 'blue'],
+        ['รับเรื่องแจ้งซ่อม', (int)db_val("SELECT COUNT(*) FROM maintenance_request WHERE repair_status='รอดำเนินการ'"), 'งาน', 'admin_maintenance.php', 'gold'],
+        ['อนุมัติผู้สมัครใหม่', (int)db_val("SELECT COUNT(*) FROM tenant WHERE tenant_status='pending'"), 'คน', 'approve.php', 'green'],
+        ['ตามบิลเกินกำหนด', (int)$stats['overdue_count'], 'บิล', 'admin_history.php#bills', 'red'],
+    ];
+    $toBill = (int)db_val(
         "SELECT COUNT(*) FROM contract c WHERE c.contract_status='active' AND c.start_date <= LAST_DAY(?)
          AND NOT EXISTS (SELECT 1 FROM bill b WHERE b.contract_id=c.contract_id AND b.bill_month=?)",
         [$billMonth . '-01', $billMonth]
     );
-    if ($n) $todo[] = ["ยังไม่ออกบิลรอบ " . thai_month($billMonth) . " $n ห้อง", 'meter.php'];
     $expiring = db_all(
         "SELECT c.room_id, c.end_date, t.tenant_fname FROM contract c JOIN tenant t ON t.tenant_id=c.tenant_id
          WHERE c.contract_status='active' AND c.end_date <= DATE_ADD(CURDATE(), INTERVAL 45 DAY) ORDER BY c.end_date"
     );
-    foreach ($expiring as $x) {
-        $todo[] = ["สัญญาห้อง {$x['room_id']} ({$x['tenant_fname']}) หมดอายุ " . thai_date($x['end_date']), 'admin_history.php'];
-    }
-
     $rooms = db_all(
         "SELECT r.*, t.tenant_fname, t.tenant_lname, t.tenant_phone, c.end_date, c.contract_status,
             (SELECT GROUP_CONCAT(CONCAT(asset_name, ' (', asset_condition, ')') SEPARATOR '|') FROM room_asset a WHERE a.room_id=r.room_id) AS assets,
@@ -96,37 +89,48 @@ require __DIR__ . '/includes/header.php';
 
 <?php if (is_admin()): ?>
     <div class="page-head">
-        <div>
-            <h1>ภาพรวมหอพัก</h1>
-        </div>
-        <div class="d-flex gap-2">
-            <a href="meter.php" class="btn btn-primary"><i class="bi bi-lightning-charge me-1"></i>ออกบิลประจำเดือน</a>
-        </div>
+        <h1>งานที่ต้องทำ</h1>
+        <a href="meter.php" class="btn btn-primary"><i class="bi bi-lightning-charge me-1"></i>จดมิเตอร์ / ออกบิล</a>
     </div>
 
+    <?php if ($toBill): ?>
+        <div class="alert alert-soft-warning d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>ยังไม่ได้ออกบิลรอบ <?= thai_month($billMonth) ?> อีก <?= $toBill ?> ห้อง</span>
+            <a href="meter.php" class="btn btn-sm btn-primary">ไปออกบิล</a>
+        </div>
+    <?php endif; ?>
+
+    <div class="tasks mb-4">
+        <?php foreach ($tasks as [$label, $num, $unit, $href, $color]): ?>
+            <a href="<?= e($href) ?>" class="task <?= $num ? 'task-' . $color : 'task-done' ?>">
+                <span class="task-label"><?= e($label) ?></span>
+                <span class="task-num"><?= $num ?: 'ไม่มีค้าง' ?><?php if ($num): ?> <small><?= $unit ?></small><?php endif; ?></span>
+            </a>
+        <?php endforeach; ?>
+    </div>
     <div class="panel row g-0 mx-0 mb-4 stat-row">
-        <div class="col-sm-6 col-xl-3">
+        <div class="col-6 col-xl-3">
             <div class="stat">
                 <div class="stat-label">รายรับเดือนนี้</div>
                 <div class="stat-value"><?= money($stats['income_month']) ?></div>
                 <div class="stat-meta">ตรวจสลิปแล้ว · เดือนก่อน <?= money($stats['income_prev']) ?></div>
             </div>
         </div>
-        <div class="col-sm-6 col-xl-3">
+        <div class="col-6 col-xl-3">
             <a href="admin_history.php#bills" class="stat text-reset">
                 <div class="stat-label">ยอดค้างชำระ</div>
                 <div class="stat-value"><?= money($stats['unpaid_total']) ?></div>
                 <div class="stat-meta"><?= (int)$stats['unpaid_count'] ?> บิล · เกินกำหนด <?= (int)$stats['overdue_count'] ?> บิล</div>
             </a>
         </div>
-        <div class="col-sm-6 col-xl-3">
+        <div class="col-6 col-xl-3">
             <a href="rooms.php" class="stat text-reset">
                 <div class="stat-label">อัตราการเข้าพัก</div>
                 <div class="stat-value"><?= $occupancy ?>%</div>
                 <div class="stat-meta">มีผู้เช่า <?= (int)$stats['rooms_occupied'] ?>/<?= (int)$stats['rooms_total'] ?> ห้อง · ว่าง <?= (int)$stats['rooms_vacant'] ?> ห้อง</div>
             </a>
         </div>
-        <div class="col-sm-6 col-xl-3">
+        <div class="col-6 col-xl-3">
             <a href="admin_maintenance.php" class="stat text-reset">
                 <div class="stat-label">งานซ่อมที่ยังไม่เสร็จ</div>
                 <div class="stat-value"><?= (int)$stats['repairs_open'] ?> <span class="fs-6 fw-normal text-muted">งาน</span></div>
@@ -137,39 +141,12 @@ require __DIR__ . '/includes/header.php';
 
     <div class="row g-3 mb-4">
         <div class="col-xl-8">
-            <div class="panel h-100">
-                <div class="panel-head">
-                    <div><h2>รายรับตามรอบบิล</h2><div class="sub">เฉพาะบิลที่ชำระแล้ว 6 รอบล่าสุด</div></div>
-                </div>
-                <div class="panel-body"><div class="chart-box"><canvas id="incomeChart" aria-label="กราฟรายรับตามรอบบิล" role="img"></canvas></div></div>
-            </div>
-        </div>
-        <div class="col-xl-4">
-            <div class="panel h-100">
-                <div class="panel-head"><h2>ต้องจัดการ</h2><span class="text-muted"><?= count($todo) ?> รายการ</span></div>
-                <?php if (!$todo): ?>
-                    <div class="empty"><i class="bi bi-check2-circle"></i><div class="title">ไม่มีงานค้าง</div></div>
-                <?php else: ?>
-                    <div class="list-group list-group-flush rounded-bottom">
-                        <?php foreach ($todo as [$text, $href]): ?>
-                            <a href="<?= e($href) ?>" class="list-group-item list-group-item-action py-2 px-3">
-                                <?= e($text) ?>
-                            </a>
-                        <?php endforeach; ?>
-                    </div>
-                <?php endif; ?>
-            </div>
-        </div>
-    </div>
-
-    <div class="row g-3">
-        <div class="col-xl-8">
             <div class="panel">
                 <div class="panel-head flex-wrap">
-                    <div><h2>ผังห้องพัก</h2><div class="sub">คลิกที่ห้องเพื่อดูรายละเอียด</div></div>
+                    <div><h2>ผังห้องพัก</h2><div class="sub">กดที่ห้องเพื่อดูผู้เช่า ออกบิล หรือแก้ไขห้อง</div></div>
                     <div class="legend">
-                        <span style="--c:var(--success-soft)">ว่าง</span><span style="--c:#fff">มีผู้เช่า</span>
-                        <span style="--c:var(--warning-soft)">จอง</span><span style="--c:#e6e8eb">ปิดปรับปรุง</span>
+                        <span style="--c:var(--room-free)">ว่าง</span><span style="--c:var(--room-used)">มีผู้เช่า</span>
+                        <span style="--c:var(--room-booked)">จอง</span><span style="--c:var(--room-closed)">ปิดปรับปรุง</span>
                     </div>
                 </div>
                 <div class="panel-body">
@@ -181,7 +158,7 @@ require __DIR__ . '/includes/header.php';
                                         data-bs-toggle="modal" data-bs-target="#roomModal" data-room='<?= e(json_encode($r, JSON_UNESCAPED_UNICODE)) ?>'>
                                     <div class="d-flex justify-content-between align-items-start">
                                         <span class="no"><?= e($r['room_id']) ?></span>
-                                        <?php if ($r['unpaid'] > 0): ?><span class="chip chip-danger chip-plain" title="มีบิลค้างชำระ"><?= (int)$r['unpaid'] ?> บิล</span><?php endif; ?>
+                                        <?php if ($r['unpaid'] > 0): ?><span class="chip chip-danger chip-plain" title="มีบิลค้างชำระ">ค้าง <?= (int)$r['unpaid'] ?></span><?php endif; ?>
                                     </div>
                                     <div class="type"><?= e($r['room_type']) ?> <?= number_format((float)$r['monthly_rent']) ?></div>
                                     <div class="who"><?= $r['tenant_fname'] ? '' . e($r['tenant_fname'] . ' ' . $r['tenant_lname']) : '<span class="text-muted">' . e($r['room_status']) . '</span>' ?></div>
@@ -213,6 +190,34 @@ require __DIR__ . '/includes/header.php';
         </div>
     </div>
 
+    <div class="row g-3 mb-4">
+        <div class="col-xl-8">
+            <div class="panel h-100">
+                <div class="panel-head">
+                    <div><h2>รายรับตามรอบบิล</h2><div class="sub">เฉพาะบิลที่ชำระแล้ว 6 รอบล่าสุด</div></div>
+                </div>
+                <div class="panel-body"><div class="chart-box"><canvas id="incomeChart" aria-label="กราฟรายรับตามรอบบิล" role="img"></canvas></div></div>
+            </div>
+        </div>
+        <div class="col-xl-4">
+            <div class="panel h-100">
+                <div class="panel-head"><h2>สัญญาใกล้หมด</h2><a href="admin_history.php">ต่อสัญญา</a></div>
+                <?php if (!$expiring): ?>
+                    <div class="empty">ไม่มีสัญญาที่จะหมดใน 45 วัน</div>
+                <?php else: ?>
+                    <div class="list-group list-group-flush">
+                        <?php foreach ($expiring as $x): ?>
+                            <div class="list-group-item d-flex justify-content-between px-3 py-2">
+                                <span><b><?= e($x['room_id']) ?></b> <?= e($x['tenant_fname']) ?></span>
+                                <span>เหลือ <?= max(0, days_until($x['end_date'])) ?> วัน <span class="text-muted">(<?= thai_date($x['end_date']) ?>)</span></span>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+
     <!-- รายละเอียดห้อง (เติมข้อมูลด้วย JS) -->
     <div class="modal fade" id="roomModal" tabindex="-1" aria-labelledby="roomModalTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
@@ -222,7 +227,7 @@ require __DIR__ . '/includes/header.php';
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
                 </div>
                 <div class="modal-body" id="roomModalBody"></div>
-                <div class="modal-footer"><a href="rooms.php" class="btn btn-light">จัดการห้องพัก</a></div>
+                <div class="modal-footer" id="roomModalActions"></div>
             </div>
         </div>
     </div>
@@ -243,10 +248,10 @@ require __DIR__ . '/includes/header.php';
     new Chart(document.getElementById("incomeChart"), {
         type: "bar",
         data: { labels: D.labels, datasets: [
-            { label: "ค่าเช่า", data: D.rent, backgroundColor: "#172a4e" },
-            { label: "ค่าไฟ", data: D.elec, backgroundColor: "#c9a227" },
-            { label: "ค่าน้ำ", data: D.water, backgroundColor: "#7f9bb8" },
-            { label: "ค่าปรับ", data: D.penalty, backgroundColor: "#b02a2a" }
+            { label: "ค่าเช่า", data: D.rent, backgroundColor: "#1d4f91" },
+            { label: "ค่าไฟ", data: D.elec, backgroundColor: "#e0ad1c" },
+            { label: "ค่าน้ำ", data: D.water, backgroundColor: "#4fa3a5" },
+            { label: "ค่าปรับ", data: D.penalty, backgroundColor: "#c8322b" }
         ]},
         options: {
             maintainAspectRatio: false,
@@ -262,11 +267,17 @@ require __DIR__ . '/includes/header.php';
     document.getElementById("roomModal").addEventListener("show.bs.modal", e => {
         const r = JSON.parse(e.relatedTarget.dataset.room);
         document.getElementById("roomModalTitle").textContent = "ห้อง " + r.room_id + " · ชั้น " + r.floor;
+        const links = [];
+        if (r.contract_status === "pending") links.push(["approve.php", "ดูใบสมัคร", "btn-primary"]);
+        if (r.contract_status === "active") links.push(["meter.php", "ออกบิล", "btn-primary"]);
+        if (r.unpaid > 0) links.push(["admin_history.php#bills", "ดูบิลค้าง", "btn-light"]);
+        links.push(["rooms.php?room=" + encodeURIComponent(r.room_id), "ทรัพย์สินในห้อง", "btn-light"]);
+        document.getElementById("roomModalActions").innerHTML = links.map(l => `<a href="${l[0]}" class="btn ${l[2]}">${l[1]}</a>`).join("");
         const assets = (r.assets || "").split("|").filter(Boolean).map(a => "<li>" + esc(a) + "</li>").join("") || "<li class=\"text-muted\">ยังไม่มีรายการ</li>";
         const tenant = r.tenant_fname
             ? `<dl class="kv"><dt>ชื่อ</dt><dd>${esc(r.tenant_fname)} ${esc(r.tenant_lname)}</dd>
                <dt>โทร</dt><dd><a href="tel:${esc(r.tenant_phone)}">${esc(r.tenant_phone)}</a></dd>
-               <dt>สถานะสัญญา</dt><dd>${r.contract_status === "pending" ? "รออนุมัติ" : "สิ้นสุด " + esc(r.end_date)}</dd>
+               <dt>สถานะสัญญา</dt><dd>${r.contract_status === "pending" ? "รออนุมัติ" : "สิ้นสุด " + new Date(r.end_date).toLocaleDateString("th-TH", {day:"numeric",month:"short",year:"numeric"})}</dd>
                <dt>บิลค้าง</dt><dd>${r.unpaid > 0 ? "<span class=\"text-danger\">" + r.unpaid + " บิล</span>" : "ไม่มี"}</dd></dl>`
             : "<p class=\"text-muted mb-0\">ยังไม่มีผู้เช่า</p>";
         document.getElementById("roomModalBody").innerHTML =
@@ -285,6 +296,12 @@ require __DIR__ . '/includes/header.php';
         </div>
     </div>
 
+    <div class="quick mb-3">
+        <a href="maintenance.php"><i class="bi bi-tools"></i>แจ้งซ่อม</a>
+        <a href="payment_history.php"><i class="bi bi-receipt"></i>บิลย้อนหลัง</a>
+        <a href="contract.php"><i class="bi bi-file-earmark-text"></i>สัญญาเช่า</a>
+    </div>
+
     <div class="row g-3 mb-4">
         <div class="col-lg-7">
             <?php if ($toPay): ?>
@@ -295,11 +312,11 @@ require __DIR__ . '/includes/header.php';
                         <?= count($toPay) ?> บิล · รอบ <?= e(implode(', ', array_map(fn($b) => thai_month($b['bill_month']), $toPay))) ?><br>
                         ครบกำหนด <?= thai_date($toPay[0]['due_date']) ?>
                     </div>
-                    <a href="payment.php" class="btn btn-primary">ชำระเงิน</a>
-                    <a href="payment_history.php" class="btn btn-link">ดูรายละเอียดบิล</a>
+                    <a href="payment.php" class="btn btn-gold btn-lg">จ่ายเงิน / ส่งสลิป</a>
+                    <a href="payment_history.php" class="btn btn-link text-white">ดูรายละเอียดบิล</a>
                 </div>
             <?php else: ?>
-                <div class="due h-100">
+                <div class="due is-clear h-100">
                     <div class="label">สถานะการชำระเงิน</div>
                     <div class="amount my-2">ไม่มียอดค้างชำระ</div>
                     <div class="mb-3">
@@ -378,7 +395,7 @@ require __DIR__ . '/includes/header.php';
             type: "bar",
             data: { labels: ' . json_encode(array_map(fn($u) => thai_month($u['bill_month'], true), $usage), JSON_UNESCAPED_UNICODE) . ',
                     datasets: [{ label: "หน่วยไฟฟ้า", data: ' . json_encode(array_map(fn($u) => (float)$u['electric_units'], $usage)) . ',
-                    backgroundColor: "#172a4e", maxBarThickness: 40 }] },
+                    backgroundColor: "#1d4f91", maxBarThickness: 40 }] },
             options: { maintainAspectRatio: false, plugins: { legend: { display: false } },
                        scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: "#e6e8eb" } } } }
         });</script>';

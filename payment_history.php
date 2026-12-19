@@ -15,13 +15,13 @@ $paidTotal = array_sum(array_map(fn($b) => $b['bill_status'] === 'paid' ? (float
 $unpaidTotal = array_sum(array_map(fn($b) => $b['bill_status'] === 'pending' ? (float)$b['net_total'] : 0, $bills));
 $avgUnits = $bills ? array_sum(array_column($bills, 'electric_units')) / count($bills) : 0;
 
-$pageTitle = 'ประวัติบิล';
+$pageTitle = 'บิลย้อนหลัง';
 $active = 'bills';
 require __DIR__ . '/includes/header.php';
 ?>
 <div class="page-head">
     <div>
-        <h1>ประวัติบิลค่าใช้จ่าย</h1>
+        <h1>บิลย้อนหลัง</h1>
     </div>
 </div>
 

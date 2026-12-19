@@ -111,13 +111,13 @@ if (!empty($_GET['room'])) {
 }
 $roomCounts = array_count_values(array_column($rooms, 'room_status'));
 
-$pageTitle = 'ห้องพักและทรัพย์สิน';
+$pageTitle = 'ห้องพัก';
 $active = 'rooms';
 require __DIR__ . '/includes/header.php';
 ?>
 <div class="page-head">
     <div>
-        <h1>ห้องพักและทรัพย์สิน</h1>
+        <h1>ห้องพัก</h1>
         <p>ทั้งหมด <?= count($rooms) ?> ห้อง · ว่าง <?= $roomCounts['ว่าง'] ?? 0 ?> · มีผู้เช่า <?= $roomCounts['ไม่ว่าง'] ?? 0 ?> · จอง <?= $roomCounts['จอง'] ?? 0 ?> · ปิดปรับปรุง <?= $roomCounts['ปิดปรับปรุง'] ?? 0 ?></p>
     </div>
     <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#roomForm" data-mode="create"><i class="bi bi-plus-lg me-1"></i>เพิ่มห้อง</button>

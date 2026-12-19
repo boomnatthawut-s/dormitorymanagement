@@ -52,13 +52,13 @@ $requests = db_all(
      ORDER BY t.created_at"
 );
 
-$pageTitle = 'อนุมัติผู้เช่าใหม่';
+$pageTitle = 'ผู้สมัครใหม่';
 $active = 'approve';
 require __DIR__ . '/includes/header.php';
 ?>
 <div class="page-head">
     <div>
-        <h1>อนุมัติผู้เช่าใหม่</h1>
+        <h1>ผู้สมัครใหม่</h1>
     </div>
 </div>
 
@@ -121,7 +121,7 @@ require __DIR__ . '/includes/header.php';
                                         data-confirm="ปฏิเสธคำขอของ <?= e($r['tenant_fname']) ?>? ข้อมูลผู้สมัครจะถูกลบและห้องจะกลับเป็นห้องว่าง">
                                     <i class="bi bi-x-lg"></i> ปฏิเสธ
                                 </button>
-                                <button name="action" value="approve" class="btn btn-sm btn-primary"
+                                <button name="action" value="approve" class="btn btn-sm btn-success"
                                         data-confirm="อนุมัติให้ <?= e($r['tenant_fname']) ?> เข้าพักห้อง <?= e($r['room_id']) ?>?">
                                     <i class="bi bi-check-lg"></i> อนุมัติเข้าพัก
                                 </button>

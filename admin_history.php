@@ -64,13 +64,13 @@ foreach ($bills as &$b) {
 }
 unset($b);
 
-$pageTitle = 'สัญญาและประวัติบิล';
+$pageTitle = 'สัญญาและบิลทั้งหมด';
 $active = 'history';
 require __DIR__ . '/includes/header.php';
 ?>
 <div class="page-head">
     <div>
-        <h1>สัญญาเช่าและประวัติบิล</h1>
+        <h1>สัญญาและบิลทั้งหมด</h1>
     </div>
 </div>
 

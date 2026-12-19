@@ -33,13 +33,13 @@ $sql = "SELECT p.*, b.bill_month, b.room_id, b.net_total, b.room_rent, b.electri
 $pending = db_all("$sql WHERE p.verify_status = 'pending' ORDER BY p.payment_date");
 $history = db_all("$sql WHERE p.verify_status <> 'pending' ORDER BY p.verified_at DESC, p.payment_date DESC LIMIT 200");
 
-$pageTitle = 'ตรวจสอบการชำระเงิน';
+$pageTitle = 'ตรวจสลิป';
 $active = 'payments';
 require __DIR__ . '/includes/header.php';
 ?>
 <div class="page-head">
     <div>
-        <h1>ตรวจสอบการชำระเงิน</h1>
+        <h1>ตรวจสลิป</h1>
     </div>
 </div>
 
@@ -115,7 +115,7 @@ require __DIR__ . '/includes/header.php';
                                 </div>
                                 <div class="modal-footer justify-content-between">
                                     <button name="action" value="reject" class="btn btn-soft-danger" data-confirm="ไม่อนุมัติสลิปนี้?"><i class="bi bi-x-lg me-1"></i>ไม่อนุมัติ</button>
-                                    <button name="action" value="approve" class="btn btn-primary" data-confirm="ยืนยันว่าได้รับเงินแล้ว และปิดบิลเป็นชำระแล้ว?"><i class="bi bi-check-lg me-1"></i>อนุมัติการชำระ</button>
+                                    <button name="action" value="approve" class="btn btn-success" data-confirm="ยืนยันว่าได้รับเงินแล้ว และปิดบิลเป็นชำระแล้ว?"><i class="bi bi-check-lg me-1"></i>ได้รับเงินแล้ว</button>
                                 </div>
                             </form>
                         </div>
