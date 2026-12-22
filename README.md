@@ -4,6 +4,16 @@
 
 เว็บจัดการหอพัก เขียนด้วย PHP, MySQL และ Bootstrap 5
 
+![หน้าหลักแอดมิน](docs/admin-home.png)
+
+| จดมิเตอร์และออกบิลทุกห้องในหน้าเดียว | ตรวจสลิปเทียบกับยอดบิล |
+|---|---|
+| ![จดมิเตอร์](docs/admin-meter.png) | ![ตรวจสลิป](docs/admin-slip.png) |
+
+ฝั่งผู้เช่าใช้บนมือถือได้
+
+<img src="docs/tenant-home.png" width="260" alt="หน้าหลักผู้เช่า"> <img src="docs/tenant-pay.png" width="260" alt="หน้าจ่ายค่าเช่า">
+
 ## ทำอะไรได้บ้าง
 
 **ผู้เช่า**

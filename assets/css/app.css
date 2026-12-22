@@ -127,6 +127,7 @@ a.stat:hover { background: var(--surface-2); text-decoration: none; }
 @media (max-width: 575.98px) {
     .stat { padding: 12px 14px; }
     .stat-value { font-size: 20px; }
+    .stat-row > .col-sm-4 + .col-sm-4 { border-left: 0; border-top: 1px solid var(--line); }
 }
 .tone-success { background: var(--success-soft); color: var(--success); }
 .tone-warning { background: var(--warning-soft); color: var(--warning); }
@@ -195,7 +196,7 @@ a.stat:hover { background: var(--surface-2); text-decoration: none; }
 
 /* rooms */
 .floor-label { font-weight: 600; margin: 4px 0 8px; }
-.room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; }
+.room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
 .room-tile { display: block; width: 100%; text-align: left; color: inherit; background: var(--room-used); border: 1px solid transparent; border-radius: var(--radius); padding: 10px 12px; }
 .room-tile:hover { border-color: var(--primary); }
 .room-tile .no { font-size: 18px; font-weight: 600; }
