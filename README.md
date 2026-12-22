@@ -1,6 +1,6 @@
 # ระบบจัดการหอพักฉัตรฑริกาญจน์
 
-![logo](assets/img/logo.png)
+<img src="docs/logo.png" width="360" alt="logo">
 
 เว็บจัดการหอพัก เขียนด้วย PHP, MySQL และ Bootstrap 5
 
